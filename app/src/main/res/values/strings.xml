@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AF Puzzle</string>
+    <string name="score">Score: %1$d</string>
+    <string name="cell_empty">Empty</string>
+    <string name="cell_occupied">Occupied</string>
 </resources>
