@@ -6,7 +6,7 @@
 
 Part of [The documents of af-puzzle](README.md#doc-ac84ad2f).
 
-This document states what a person or an agent needs to work on af-puzzle beside the rules autofac gives for every project.
+This document states what a person or an agent needs to work on af-puzzle beside the rules autofac gives for every project, which autofac's repository holds in `src/autofac/prompts/startup/` (version 1.0.0rc2).
 Its reader is a person joining the project and an agent of the project's autofac instance, who uses it to make and check a change.
 It ends where the rules for every project begin, and it does not say how a reader of the public repository builds the app.
 
