@@ -1,0 +1,27 @@
+{
+  "boardSize": 10,
+  "offerSize": 3,
+  "pointsPerCell": 1,
+  "lineBonus": 10,
+  "pieces": [
+    { "rows": ["X"], "weight": 1 },
+    { "rows": ["XX"], "weight": 1 },
+    { "rows": ["X", "X"], "weight": 1 },
+    { "rows": ["XXX"], "weight": 1 },
+    { "rows": ["X", "X", "X"], "weight": 1 },
+    { "rows": ["XXXX"], "weight": 1 },
+    { "rows": ["X", "X", "X", "X"], "weight": 1 },
+    { "rows": ["XXXXX"], "weight": 1 },
+    { "rows": ["X", "X", "X", "X", "X"], "weight": 1 },
+    { "rows": ["XX", "XX"], "weight": 1 },
+    { "rows": ["XXX", "XXX", "XXX"], "weight": 1 },
+    { "rows": ["XX", "X."], "weight": 1 },
+    { "rows": ["XX", ".X"], "weight": 1 },
+    { "rows": ["X.", "XX"], "weight": 1 },
+    { "rows": [".X", "XX"], "weight": 1 },
+    { "rows": ["XXX", "X..", "X.."], "weight": 1 },
+    { "rows": ["XXX", "..X", "..X"], "weight": 1 },
+    { "rows": ["X..", "X..", "XXX"], "weight": 1 },
+    { "rows": ["..X", "..X", "XXX"], "weight": 1 }
+  ]
+}
