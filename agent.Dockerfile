@@ -1,0 +1,153 @@
+# syntax=docker/dockerfile:1-labs
+#
+# The toolchain autofac's agents build and test an Android app with, the file
+# [container] dockerfile names. Keep it in the root of the app's repository.
+# autofac puts its own layer (Git, pmtk, the backend, the user) over it.
+#
+# Call Gradle as `gradle ...`, not `./gradlew ...`: the command below is the
+# version the project's wrapper names, and it knows the proxy of a job, the
+# missing network of autofac's checks and the dependencies in this image.
+#
+# There is no emulator: autofac passes no /dev/kvm into a container. Unit
+# tests, Robolectric, lint and the APK's build work, connectedAndroidTest does not.
+
+FROM ubuntu:24.04
+
+# Match these to the app: compileSdk, buildToolsVersion.
+ARG ANDROID_PLATFORM=36
+ARG ANDROID_BUILD_TOOLS=36.0.0
+# "Command line tools only" on https://developer.android.com/studio
+ARG CMDLINE_TOOLS=13114758
+ARG CMDLINE_TOOLS_SHA256=7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee
+# Used only while the project has no gradle/wrapper/gradle-wrapper.properties.
+ARG GRADLE_VERSION=9.4.1
+# Only with Robolectric: the versions of org.robolectric:android-all-instrumented
+# the tests ask for, separated by spaces, such as "15-robolectric-12650502-i7".
+# Without its jar a Robolectric test fails offline, naming the one it misses.
+ARG ROBOLECTRIC_ANDROID_ALL=""
+
+# JDK 21 runs Gradle; 17 is there for a project whose jvmToolchain asks for it.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl unzip git python3 python3-venv \
+      openjdk-21-jdk-headless openjdk-17-jdk-headless fontconfig libfreetype6 \
+ && rm -rf /var/lib/apt/lists/*
+
+# The agent's user has no home in /etc/passwd, where Java looks for one, and the
+# root file system is read-only: /tmp is the place every JVM can write to.
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_USER_HOME=/tmp/.android \
+    JAVA_TOOL_OPTIONS=-Duser.home=/tmp
+ENV PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+
+RUN set -e; \
+    curl -fsSL -o /tmp/tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS}_latest.zip"; \
+    echo "${CMDLINE_TOOLS_SHA256}  /tmp/tools.zip" | sha256sum -c -; \
+    mkdir -p "$ANDROID_HOME/cmdline-tools"; \
+    unzip -q /tmp/tools.zip -d "$ANDROID_HOME/cmdline-tools"; \
+    mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"; \
+    yes | sdkmanager --licenses >/dev/null; \
+    sdkmanager "platform-tools" "platforms;android-${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}"; \
+    chmod -R a+rX "$ANDROID_HOME"; \
+    rm -rf /tmp/tools.zip /tmp/.android
+
+RUN set -e; \
+    mkdir -p /opt/robolectric; \
+    for v in $ROBOLECTRIC_ANDROID_ALL; do \
+      curl -fsSL -o "/opt/robolectric/android-all-instrumented-$v.jar" \
+        "https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar"; \
+    done; \
+    chmod -R a+rX /opt/robolectric
+
+# The project's Gradle files alone, no source: autofac hashes what is copied here
+# into the image's tag, so the image is built anew when these change and not at
+# every commit. Name buildSrc or build-logic here too where the project has one.
+COPY --parents gradle* settings.gradle* **/build.gradle* /opt/prefetch/
+
+# Gradle itself, the version the wrapper names, checked against Gradle's checksum.
+RUN set -e; \
+    file=/opt/prefetch/gradle/wrapper/gradle-wrapper.properties; \
+    name="gradle-${GRADLE_VERSION}-bin.zip"; \
+    if [ -f "$file" ]; then name="$(sed -n 's/^distributionUrl=.*\/\(gradle-[^/]*\.zip\).*$/\1/p' "$file")"; fi; \
+    [ -n "$name" ] || { echo "no Gradle version found in $file" >&2; exit 1; }; \
+    url="https://services.gradle.org/distributions/$name"; \
+    curl -fsSL -o /tmp/gradle.zip "$url"; \
+    echo "$(curl -fsSL "$url.sha256")  /tmp/gradle.zip" | sha256sum -c -; \
+    unzip -q /tmp/gradle.zip -d /opt; \
+    rm /tmp/gradle.zip; \
+    mv /opt/gradle-* /opt/gradle; \
+    chmod -R a+rX /opt/gradle
+
+# The command `gradle`: with a proxy in the environment (a job) it hands it to the
+# JVM, which does not read HTTPS_PROXY itself; without one (autofac's checks run
+# with no network) it works offline from the dependencies in the image.
+COPY --chmod=0755 <<'EOF' /usr/local/bin/gradle
+#!/bin/sh
+set -eu
+export GRADLE_USER_HOME="${GRADLE_USER_HOME:-${HOME:-/tmp}/.gradle}"
+if [ -n "$(ls -A /opt/robolectric 2>/dev/null)" ]; then
+  export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Drobolectric.dependency.dir=/opt/robolectric"
+fi
+proxy="${HTTPS_PROXY:-${https_proxy:-}}"
+if [ -n "$proxy" ]; then
+  proxy="${proxy#*://}"
+  proxy="${proxy%%/*}"
+  direct="$(printf %s "${NO_PROXY:-${no_proxy:-}}" | tr , '|')"
+  set -- "-Dhttps.proxyHost=${proxy%:*}" "-Dhttps.proxyPort=${proxy##*:}" \
+    "-Dhttp.proxyHost=${proxy%:*}" "-Dhttp.proxyPort=${proxy##*:}" \
+    "-Dhttp.nonProxyHosts=$direct" "$@"
+else
+  set -- --offline "$@"
+fi
+exec "${GRADLE_BIN:-/opt/gradle/bin/gradle}" --no-daemon "$@"
+EOF
+
+# A task for every module that downloads whatever its configurations name.
+COPY <<'EOF' /opt/prefetch.init.gradle
+allprojects { p ->
+  p.tasks.register('autofacPrefetch') {
+    doLast {
+      p.configurations.findAll { it.canBeResolved }.each { c ->
+        try {
+          c.incoming.artifactView { it.lenient(true) }.files.files
+        } catch (Exception e) {
+          println "autofacPrefetch: ${p.path}:${c.name} passed over: ${e.message}"
+        }
+      }
+    }
+  }
+}
+EOF
+
+# The dependencies, into a cache Gradle reads and never writes. The first run has
+# to succeed. The second builds an empty stand-in of each module, for what
+# the Android plugin and Kotlin download only as they work; it may fail where the
+# project needs its real sources, and says so.
+RUN set -e; \
+    mkdir -p /opt/prefetch /opt/gradle-cache/modules-2; \
+    cd /opt/prefetch; \
+    if ls settings.gradle* >/dev/null 2>&1; then \
+      export GRADLE_USER_HOME=/opt/prefetch-home; \
+      n=0; \
+      for build in $(find . -name 'build.gradle*'); do \
+        n=$((n + 1)); \
+        src="$(dirname "$build")/src/main"; \
+        mkdir -p "$src/kotlin"; \
+        echo '<manifest/>' > "$src/AndroidManifest.xml"; \
+        printf 'package autofac.prefetch%s\n\ninternal class Prefetch\n' "$n" > "$src/kotlin/Prefetch.kt"; \
+      done; \
+      /opt/gradle/bin/gradle --no-daemon --no-configuration-cache -I /opt/prefetch.init.gradle autofacPrefetch; \
+      /opt/gradle/bin/gradle --no-daemon --no-configuration-cache --continue assembleDebug testDebugUnitTest lintDebug \
+        || echo "WARNING: the stand-in build failed; check the image with a build of the app without network" >&2; \
+      rm -rf /opt/gradle-cache/modules-2; \
+      cp -r "$GRADLE_USER_HOME/caches/modules-2" /opt/gradle-cache/modules-2; \
+      find /opt/gradle-cache \( -name '*.lock' -o -name gc.properties \) -delete; \
+      rm -rf "$GRADLE_USER_HOME"; \
+    else \
+      echo "no settings.gradle in the build context: no dependencies fetched" >&2; \
+    fi; \
+    rm -rf /opt/prefetch /tmp/.android; \
+    chmod -R a+rX /opt/gradle-cache
+
+ENV GRADLE_RO_DEP_CACHE=/opt/gradle-cache
