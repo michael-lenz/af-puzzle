@@ -163,6 +163,15 @@ Reference.
 
 Part of [Joining af-puzzle](#doc-97a53e3f).
 
-The milestones are cut by release stage, `alpha`, `beta` and `1.0`, beside a backlog; `pmtk-schedule list` gives their dates.
-For example, a requirement of the milestone `alpha` is one the game needs to be played.
+The milestones are cut by release stage, `alpha`, `beta` and `1.0`, beside a backlog.
 Each milestone but the backlog is one release of the app (ADR-0011): [Releasing a milestone](releasing.md#doc-5bb89bee).
+For example, a requirement of the milestone `alpha` is one the game needs to be played.
+
+The milestones and their dates are listed by this command:
+
+```
+pmtk-schedule list
+```
+
+Run it in a clone of the register, and expect one row for each milestone, among them `alpha`, `beta` and `1.0`, with its date in the column `DUE`.
+This example is not checked automatically: it reads the register, which the checks do not read.
