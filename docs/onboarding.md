@@ -4,12 +4,11 @@
 
 <a id="doc-97a53e3f"></a>
 
-Part of [af-puzzle](../README.md).
+Part of [The documents of af-puzzle](README.md#doc-ac84ad2f).
 
 This document states what a person or an agent needs to work on af-puzzle beside the rules autofac gives for every project.
 Its reader is a person joining the project and an agent of the project's autofac instance, who uses it to make and check a change.
 It ends where the rules for every project begin, and it does not say how a reader of the public repository builds the app.
-The link above names no unit of `README.md`, which has no identifier yet (ISSUE-0003).
 
 Its chapters:
 
@@ -46,7 +45,7 @@ The code and the documentation lie in the repository `af-puzzle`, and the record
 | Path in `af-puzzle` | What it holds |
 |---|---|
 | `app/` | the Android application, module `app` (ADR-0002) |
-| `game/` | the rules of the game, module `game`, a plain Kotlin module without Android (ADR-0002); the main line holds no such directory until TASK-0002 is merged |
+| `game/` | the rules of the game, module `game`, a plain Kotlin module without Android (ADR-0002) |
 | `gradle/libs.versions.toml` | the versions of the libraries and plugins |
 | `agent.Dockerfile` | the toolchain of the agents' jobs and of the checks |
 | `README.md`, `docs/` | the documentation |

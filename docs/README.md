@@ -8,3 +8,4 @@ The directory `docs/` holds the documents about af-puzzle that stand beside its 
 
 - [The configuration file](configuration.md#doc-c31525cf): the keys that set the values of the game, and their rules.
 - [The game screen](screen.md#doc-5559c320): what the app shows of a game.
+- [Joining af-puzzle](onboarding.md#doc-97a53e3f): what a person or an agent needs to work on af-puzzle.
