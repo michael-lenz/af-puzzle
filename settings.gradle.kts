@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "af-puzzle"
 include(":app")
+include(":game")

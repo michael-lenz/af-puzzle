@@ -1,5 +1,14 @@
 [versions]
 androidGradlePlugin = "9.2.1"
+junit = "4.13.2"
+# The version of Kotlin that the Android Gradle plugin brings for the module app.
+kotlin = "2.2.10"
+kotlinxSerialization = "1.9.0"
+
+[libraries]
+junit = { module = "junit:junit", version.ref = "junit" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

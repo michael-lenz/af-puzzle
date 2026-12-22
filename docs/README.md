@@ -1,0 +1,9 @@
+# The documents of af-puzzle
+
+<a id="doc-ac84ad2f"></a>
+
+Part of [af-puzzle](../README.md#doc-a0fd7bb7).
+
+The directory `docs/` holds the documents about af-puzzle that stand beside its [introduction](../README.md#doc-a0fd7bb7):
+
+- [The configuration file](configuration.md#doc-c31525cf): the keys that set the values of the game, and their rules.
