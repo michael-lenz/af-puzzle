@@ -59,6 +59,9 @@ A decision is read by its id, for example the module boundary:
 pmtk-adr show ADR-0002
 ```
 
+Run it in a clone of the register, and expect the record's text, which opens with `id: ADR-0002`.
+This example is not checked automatically: it reads the register, which the checks do not read.
+
 ## The toolchain
 
 <a id="doc-ca8e9117"></a>
