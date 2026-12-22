@@ -80,7 +80,7 @@ The commit to release passes the project's check and the check of a release cand
    ```
 
    Expect `git rev-parse HEAD` to print the id of `<commit>`.
-2. Run [the project's check](onboarding.md#doc-5f22aeff) there.
+2. Run [the project's check](onboarding.md#doc-32f2b0c0) there.
    Expect `BUILD SUCCESSFUL` at the end of the output.
 3. Run the check of a release candidate:
 
