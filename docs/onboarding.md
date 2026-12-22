@@ -108,13 +108,13 @@ Check out that commit beside your clone, where `<commit>` is its id:
 git worktree add --detach /tmp/af-puzzle-main <commit>
 ```
 
-Run the failing task there, for example the unit tests of `app`:
+Run the failing task there, where `<task>` is its name, such as `:app:testDebugUnitTest`:
 
 ```
-gradle -p /tmp/af-puzzle-main :app:testDebugUnitTest
+gradle -p /tmp/af-puzzle-main <task>
 ```
 
-Add `--tests '<class>'` to run one failing test class of `app`, where `<class>` is its name; for `game` use the task `:game:test`.
+Add `--tests '<class>'` to the task of a unit test to run the one failing class, where `<class>` is its name.
 
 ## How a change is finished
 
