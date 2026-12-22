@@ -17,7 +17,7 @@ Its chapters:
 - [The toolchain](#doc-ca8e9117): what builds the app and what an agent's job lacks.
 - [Which checks run when](#doc-5f22aeff): the check, when it runs and what a red at the push is.
 - [How a change is finished](#doc-c986061c): what a branch carries beside the code.
-- [Releases and milestones](#doc-da2ffe43): how the schedule is cut.
+- [Releases and milestones](#doc-da2ffe43): how the schedule is cut and what a release is.
 
 ## What this is
 
@@ -85,7 +85,7 @@ Part of [Joining af-puzzle](#doc-97a53e3f).
 
 The project has one check, which runs before the work and before the push: the build of the debug package, the unit tests and the lint of every module.
 A job that has `AUTOFAC_CHECKS` set runs the check before the push with `autofac finish`, from the checks the instance declares.
-No record sets a further check for a release candidate (ISSUE-0014).
+A release candidate takes one further check, `gradle assembleRelease`, which runs on the commit to be released (ADR-0011): [Check the commit](releasing.md#doc-86bfd14c).
 
 ### The check and a red at the push
 
@@ -137,4 +137,4 @@ Part of [Joining af-puzzle](#doc-97a53e3f).
 
 The milestones are cut by release stage, `alpha`, `beta` and `1.0`, beside a backlog; `pmtk-schedule list` gives their dates.
 For example, a requirement of the milestone `alpha` is one the game needs to be played.
-How a release is built, signed and published is not decided (ISSUE-0014).
+Each milestone but the backlog is one release of the app (ADR-0011): [Releasing a milestone](releasing.md#doc-5bb89bee).
