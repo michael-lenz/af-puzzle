@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace = "org.afpuzzle.app"
+    namespace = "space.nullvector.afpuzzle"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "org.afpuzzle.app"
+        applicationId = "space.nullvector.afpuzzle"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
