@@ -82,8 +82,8 @@ class DragAndDropTest {
             rule.assertShows(after)
             rule.onNodeWithTag("dragged").assertDoesNotExist()
             if (before.offer.size > 1) {
-                assertEquals(before.offer - piece, after.offer - piece)
-                assertEquals(before.offer.size - 1, after.offer.size)
+                // By position, since an offer may hold one shape twice.
+                assertEquals(before.offer.filterIndexed { i, _ -> i != index }, after.offer)
             }
             if (index == 2) {
                 piece.cellsAt(at).forEach { assertTrue(after.board.isOccupied(it)) }
