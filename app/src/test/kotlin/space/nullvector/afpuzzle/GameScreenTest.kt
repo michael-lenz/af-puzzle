@@ -35,7 +35,7 @@ class GameScreenTest {
         get() = rule.activity.let { androidx.lifecycle.ViewModelProvider(it)[GameViewModel::class.java].game }
 
     private fun show(game: androidx.compose.runtime.State<Game>) {
-        rule.runOnUiThread { rule.activity.setContent { GameScreen(game.value) } }
+        rule.runOnUiThread { rule.activity.setContent { GameScreen(game.value) { _, _ -> } } }
     }
 
     // REQ-0007, REQ-0020
