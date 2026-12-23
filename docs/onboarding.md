@@ -78,6 +78,7 @@ Part of [Joining af-puzzle](#doc-97a53e3f).
 - The checks run without a network, on the dependencies in the image.
 - A Robolectric test needs the Android jar of its API level named in `ROBOLECTRIC_ANDROID_ALL` in `agent.Dockerfile` (ADR-0004); without the jar it fails offline and names it.
 - The image build takes each of these jars only if its SHA-256 is the one `ROBOLECTRIC_SHA256` in `agent.Dockerfile` names for it, and fails and names the jar otherwise (ADR-0012). Change the two lists together.
+- The image build fails where its build of the empty modules cannot download a dependency, and keeps what it downloaded for the next build.
 - A job cannot run Docker, so it cannot build the image from a changed `agent.Dockerfile`.
 
 ## Which checks run when
