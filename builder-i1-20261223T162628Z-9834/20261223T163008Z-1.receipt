@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T16:30:08Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0031_docs-onboarding-md-chapter
+old: 0000000000000000000000000000000000000000
+new: 886bd1027b3cd149dbe501a587cadac9d8b91982
+handle: af-builder-i1
+job: builder-i1-20261223T162628Z-9834
