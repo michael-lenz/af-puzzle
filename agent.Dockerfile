@@ -55,7 +55,7 @@ RUN set -e; \
     rm -rf /tmp/tools.zip /tmp/.android
 
 # The SHA-256 of each jar of ROBOLECTRIC_ANDROID_ALL, as <version>=<sum>, from the
-# .sha256 file beside the jar on Maven Central (ADR-0012). A version without one
+# .sha256 file beside the jar on Maven Central (ADR-0013). A version without one
 # fails the build.
 ARG ROBOLECTRIC_SHA256="\
 10-robolectric-5803371-i7=700fb3bb88ff346969b955241b86d2f55d395488bf5df1e8eddfbd003980c78a \
@@ -69,8 +69,8 @@ ARG ROBOLECTRIC_SHA256="\
 
 # A jar is downloaded only where the builder's cache does not hold it, since Maven
 # Central limits the downloads of a file by one address: from Maven Central, and
-# where that fails from Google's mirror of it (ADR-0012). The mirror serves this
-# step alone.
+# where that fails from Google's mirror of it (ADR-0013). The mirror serves this
+# step and the one for ARTIFACT_SHA256 below alone.
 RUN --mount=type=cache,id=robolectric-android-all,target=/var/cache/robolectric,sharing=locked set -e; \
     mkdir -p /opt/robolectric; \
     for v in $ROBOLECTRIC_ANDROID_ALL; do \
@@ -97,6 +97,40 @@ RUN --mount=type=cache,id=robolectric-android-all,target=/var/cache/robolectric,
     done; \
     chmod -R a+rX /opt/robolectric
 
+# Single files of Maven Central that Gradle needs, each as <path>=<SHA-256>, the
+# path as under a Maven repository (ADR-0013). A module version enters the list
+# only if the build already resolves it from Maven Central and Maven Central has
+# refused it to an image build or a job; list its .pom with its other files. The
+# sums are those of Maven Central.
+ARG ARTIFACT_SHA256="\
+org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.jar=a6c34d92c990754e5aee076032a36f8e38fcacb5eb878ebe0a324509f3864eef \
+org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.pom=fca7dfc0e6a41dde9a3e835218c98628c0a8d4909679eda790ac684354fdfd70"
+
+# Fetched and checked as the jars above, into a directory laid out as a Maven
+# repository, from which alone Gradle takes these module versions (below).
+RUN --mount=type=cache,id=af-puzzle-artifacts,target=/var/cache/artifacts,sharing=locked set -e; \
+    mkdir -p /opt/artifacts; \
+    for entry in $ARTIFACT_SHA256; do \
+      path="${entry%%=*}"; \
+      sum="${entry#*=}"; \
+      cached="/var/cache/artifacts/$path"; \
+      mkdir -p "${cached%/*}" "/opt/artifacts/${path%/*}"; \
+      if ! echo "$sum  $cached" | sha256sum -c --status 2>/dev/null; then \
+        found=""; \
+        for repository in https://repo.maven.apache.org/maven2 \
+            https://maven-central.storage-download.googleapis.com/maven2; do \
+          if curl -fsSL -o "$cached.part" "$repository/$path" \
+              && echo "$sum  $cached.part" | sha256sum -c --status; then \
+            mv "$cached.part" "$cached"; found=1; break; \
+          fi; \
+          rm -f "$cached.part"; \
+        done; \
+        [ -n "$found" ] || { echo "no source gave $path with the SHA-256 $sum" >&2; exit 1; }; \
+      fi; \
+      cp "$cached" "/opt/artifacts/$path"; \
+    done; \
+    chmod -R a+rX /opt/artifacts
+
 # The project's Gradle files alone, no source: autofac hashes what is copied here
 # into the image's tag, so the image is built anew when these change and not at
 # every commit. Name buildSrc or build-logic here too where the project has one.
@@ -115,6 +149,34 @@ RUN set -e; \
     rm /tmp/gradle.zip; \
     mv /opt/gradle-* /opt/gradle; \
     chmod -R a+rX /opt/gradle
+
+# Every run of this Gradle, in the image build, a job or a check, takes the module
+# versions of /opt/artifacts, one for each .pom there, from that directory alone
+# (ADR-0013).
+COPY --chmod=0644 <<'EOF' /opt/gradle/init.d/image-artifacts.gradle
+settingsEvaluated { s ->
+  def directory = new File('/opt/artifacts')
+  def modules = []
+  directory.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+    if (file.name.endsWith('.pom')) {
+      def version = file.parentFile
+      def artifact = version.parentFile
+      def group = directory.toPath().relativize(artifact.parentFile.toPath()).join('.')
+      modules << [group, artifact.name, version.name]
+    }
+  }
+  s.dependencyResolutionManagement.repositories { repositories ->
+    repositories.exclusiveContent { content ->
+      content.forRepository {
+        repositories.maven { name = 'imageArtifacts'; url = directory.toURI() }
+      }
+      content.filter { filter ->
+        modules.each { filter.includeVersion(it[0], it[1], it[2]) }
+      }
+    }
+  }
+}
+EOF
 
 # The command `gradle`: with a proxy in the environment (a job) it hands it to the
 # JVM, which does not read HTTPS_PROXY itself; without one (autofac's checks run
