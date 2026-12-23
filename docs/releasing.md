@@ -148,9 +148,9 @@ Release a mended commit under a higher version and the next `versionCode`.
 
 How-to guide.
 
-Part of [Releasing a milestone](#doc-5bb89bee).
+Part of [Releasing a milestone](#doc-5bb89bee); read first: [Tag the commit](#doc-e58860be).
 
-The app is published on F-Droid from `1.0` on, and nowhere else.
+The app is published on F-Droid from `1.0` on, and nowhere else (ADR-0011).
 F-Droid builds the package from the tag and signs it with a key of its own.
 The project keeps no signing key, and no file of the repository names a signing configuration for the release build.
 
@@ -159,4 +159,8 @@ The project keeps no signing key, and no file of the repository names a signing 
 2. Request F-Droid to take the app in, once, at the release of `1.0`.
    Expect F-Droid to list the app once it has built it, at a time the project does not control.
 
+Where F-Droid asks for a change to the request, change the request.
+Where it asks for a change to the repository, make the change on a branch, release the mended commit under a higher version and name the new tag in the request.
+Where a change it asks for contradicts ADR-0011, make it only once that decision is revised.
+Where F-Droid refuses the app, `1.0` stays released as source and tag alone: file the refusal and its reason as a finding in the register.
 Where F-Droid's build of a tag fails, mend the cause and release the mended commit under a higher version.
