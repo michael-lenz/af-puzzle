@@ -23,8 +23,10 @@ ARG CMDLINE_TOOLS_SHA256=7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb
 ARG GRADLE_VERSION=9.4.1
 # Only with Robolectric: the versions of org.robolectric:android-all-instrumented
 # the tests ask for, separated by spaces, such as "15-robolectric-12650502-i7".
+# Here the jars of the API levels 29 to 36 (ADR-0004, point 5), as Robolectric
+# in gradle/libs.versions.toml asks for them; change the two together.
 # Without its jar a Robolectric test fails offline, naming the one it misses.
-ARG ROBOLECTRIC_ANDROID_ALL=""
+ARG ROBOLECTRIC_ANDROID_ALL="10-robolectric-5803371-i7 11-robolectric-6757853-i7 12-robolectric-7732740-i7 12.1-robolectric-8229987-i7 13-robolectric-9030017-i7 14-robolectric-10818077-i7 15-robolectric-13954326-i7 16-robolectric-13921718-i7"
 
 # JDK 21 runs Gradle; 17 is there for a project whose jvmToolchain asks for it.
 RUN apt-get update \

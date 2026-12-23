@@ -7,5 +7,6 @@ Part of [af-puzzle](../README.md#doc-a0fd7bb7).
 The directory `docs/` holds the documents about af-puzzle that stand beside its [introduction](../README.md#doc-a0fd7bb7):
 
 - [The configuration file](configuration.md#doc-c31525cf): the keys that set the values of the game, and their rules.
+- [The game screen](screen.md#doc-5559c320): what the app shows of a game.
 - [Joining af-puzzle](onboarding.md#doc-97a53e3f): what a person or an agent needs to work on af-puzzle.
 - [Releasing a milestone](releasing.md#doc-5bb89bee): the steps that release a version of the app.
