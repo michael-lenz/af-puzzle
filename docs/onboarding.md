@@ -77,7 +77,9 @@ Part of [Joining af-puzzle](#doc-97a53e3f).
 - No emulator runs in an agent's container, so no job runs `connectedAndroidTest` (ISSUE-0005). Tests run on the JVM (ADR-0004).
 - The checks run without a network, on the dependencies in the image.
 - A Robolectric test needs the Android jar of its API level named in `ROBOLECTRIC_ANDROID_ALL` in `agent.Dockerfile` (ADR-0004); without the jar it fails offline and names it.
-- The image build takes each of these jars only if its SHA-256 is the one `ROBOLECTRIC_SHA256` in `agent.Dockerfile` names for it, and fails and names the jar otherwise (ADR-0012). Change the two lists together.
+- The image build takes each of these jars only if its SHA-256 is the one `ROBOLECTRIC_SHA256` in `agent.Dockerfile` names for it, and fails and names the jar otherwise (ADR-0013). Change the two lists together.
+- The image build takes each file `ARTIFACT_SHA256` in `agent.Dockerfile` names, under the same check of its SHA-256, and Gradle in the image takes those module versions from these files alone (ADR-0013). Another version of Robolectric can ask for other versions in that list.
+- The image build asks Maven Central for the files of both lists, and where that fails Google's mirror of it (ADR-0013).
 - The image build fails where its build of the empty modules cannot download a dependency, and keeps what it downloaded for the next build.
 - A job cannot run Docker, so it cannot build the image from a changed `agent.Dockerfile`.
 
