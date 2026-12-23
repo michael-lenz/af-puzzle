@@ -156,7 +156,10 @@ Reference.
 Part of [Joining af-puzzle](#doc-97a53e3f).
 
 A change goes on a branch and carries its tests and the documentation it makes untrue, as the rules for every project say.
-A test names the requirement it shows, by its id, in its name or in a comment beside it (ADR-0004), for example a comment `// REQ-0001` above the test.
+A test names the requirement it shows, by its id, at the start of its method name, joined to the rest by `_` (ADR-0004).
+Several ids stand one after the other, each followed by `_`.
+`pmtk-req trace` reads no id from a comment (pmtk.ADR-0267).
+For example, the test `REQ-0001_the board is a square of the configured size` in `game/src/test/kotlin/space/nullvector/afpuzzle/game/BoardAndPieceTest.kt` shows REQ-0001.
 A branch that changes `agent.Dockerfile` says in its branch note that no job built the image.
 
 ## Releases and milestones

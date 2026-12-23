@@ -64,9 +64,8 @@ class TranslationTest {
         settle()
     }
 
-    // REQ-0029
     @Test
-    fun theTextsOfAGameAndOfItsEndComeFromTheResources() = open(aboutToEnd()) { app ->
+    fun `REQ-0029_theTextsOfAGameAndOfItsEndComeFromTheResources`() = open(aboutToEnd()) { app ->
         assertTrue(context.getString(R.string.app_name).startsWith("["))
         assertTranslated(R.string.score, R.string.high_score, R.string.cell_empty, R.string.cell_occupied)
 
@@ -74,9 +73,8 @@ class TranslationTest {
         assertTranslated(R.string.game_over, R.string.final_score, R.string.high_score, R.string.new_game)
     }
 
-    // REQ-0029, REQ-0015
     @Test
-    fun theTextsOfThePreviewComeFromTheResources() = open(aboutToEnd()) {
+    fun `REQ-0029_REQ-0015_theTextsOfThePreviewComeFromTheResources`() = open(aboutToEnd()) {
         val game = openedGame(activity(it))
         rule.waitForIdle()
         rule.drag(game, 0, Cell(0, 1))
@@ -84,9 +82,8 @@ class TranslationTest {
         rule.release()
     }
 
-    // REQ-0029, REQ-0015
     @Test
-    fun theTextsOfAPreviewThatDoesNotFitComeFromTheResources() = open(aboutToEnd()) {
+    fun `REQ-0029_REQ-0015_theTextsOfAPreviewThatDoesNotFitComeFromTheResources`() = open(aboutToEnd()) {
         val game = openedGame(activity(it))
         rule.waitForIdle()
         rule.drag(game, 0, Cell(0, 0))
@@ -94,9 +91,8 @@ class TranslationTest {
         rule.release()
     }
 
-    // REQ-0029, REQ-0027
     @Test
-    fun theMessagesOfAnUnreadableSavedGameComeFromTheResources() {
+    fun `REQ-0029_REQ-0027_theMessagesOfAnUnreadableSavedGameComeFromTheResources`() {
         val messages = listOf(
             "damaged" to R.string.saved_game_damaged,
             """{"version":2}""" to R.string.saved_game_other_version,
