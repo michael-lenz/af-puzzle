@@ -6,7 +6,8 @@ Reference.
 
 Part of [The documents of af-puzzle](README.md#doc-ac84ad2f).
 
-The app opens on one screen that shows the current game: from the top, the current score beside the high score, the board and the offer (REQ-0007, REQ-0020, REQ-0022).
+The app opens on one screen that shows the current game: from the top, the current score and the high score, the board and the offer (REQ-0007, REQ-0020, REQ-0022).
+The high score stands beside the score, and below it where the screen is too narrow for both in one row.
 The player places a piece by dragging it from the offer onto the board and releasing it, the pieces in any order (REQ-0009, REQ-0011).
 The app stores the game in progress after every placement and the high score at the end of a game, so that both are there after the app was closed (REQ-0021, REQ-0026, ADR-0006).
 
