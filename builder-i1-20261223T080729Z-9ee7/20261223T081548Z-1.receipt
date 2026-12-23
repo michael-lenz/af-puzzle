@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T08:15:48Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0027_jars-cache-mirror
+old: 0000000000000000000000000000000000000000
+new: 82bed7094d3bebbf4852e63c60bff196c365aa5a
+handle: af-builder-i1
+job: builder-i1-20261223T080729Z-9ee7
