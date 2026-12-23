@@ -52,11 +52,46 @@ RUN set -e; \
     chmod -R a+rX "$ANDROID_HOME"; \
     rm -rf /tmp/tools.zip /tmp/.android
 
-RUN set -e; \
+# The SHA-256 of each jar of ROBOLECTRIC_ANDROID_ALL, as <version>=<sum>, from the
+# .sha256 file beside the jar on Maven Central (ADR-0012). A version without one
+# fails the build.
+ARG ROBOLECTRIC_SHA256="\
+10-robolectric-5803371-i7=700fb3bb88ff346969b955241b86d2f55d395488bf5df1e8eddfbd003980c78a \
+11-robolectric-6757853-i7=7f4accae465a47e75e7591877b98e71fb982a908cffc4ba4b3ca0319cb6a0a10 \
+12-robolectric-7732740-i7=ee2dbe28bfe63ddce34a2d631c6168c131f78a4cb58caeb4d832988e936760cb \
+12.1-robolectric-8229987-i7=4bcf8fde62de31d0c6d6b98bd667abc9da526d46848d31284b5238ca6192c3ca \
+13-robolectric-9030017-i7=1c3fd182c03d47626686ca3b39c4ec5bdb0898b1056f4eb8f96f32c6209a5c04 \
+14-robolectric-10818077-i7=3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701 \
+15-robolectric-13954326-i7=06c4c8602d6db7486266a982bc55834ed6dfebd62a0b88daca204139ecf142cb \
+16-robolectric-13921718-i7=16f1f751643d1d3d5592008846bbdfc1e57cff15e6ec303d26584de3b6ac25ec"
+
+# A jar is downloaded only where the builder's cache does not hold it, since Maven
+# Central limits the downloads of a file by one address: from Maven Central, and
+# where that fails from Google's mirror of it (ADR-0012). The mirror serves this
+# step alone.
+RUN --mount=type=cache,id=robolectric-android-all,target=/var/cache/robolectric,sharing=locked set -e; \
     mkdir -p /opt/robolectric; \
     for v in $ROBOLECTRIC_ANDROID_ALL; do \
-      curl -fsSL -o "/opt/robolectric/android-all-instrumented-$v.jar" \
-        "https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar"; \
+      jar="android-all-instrumented-$v.jar"; \
+      sum=""; \
+      for entry in $ROBOLECTRIC_SHA256; do \
+        if [ "${entry%%=*}" = "$v" ]; then sum="${entry#*=}"; fi; \
+      done; \
+      [ -n "$sum" ] || { echo "no SHA-256 for $v in ROBOLECTRIC_SHA256" >&2; exit 1; }; \
+      cached="/var/cache/robolectric/$jar"; \
+      if ! echo "$sum  $cached" | sha256sum -c --status 2>/dev/null; then \
+        found=""; \
+        for repository in https://repo.maven.apache.org/maven2 \
+            https://maven-central.storage-download.googleapis.com/maven2; do \
+          if curl -fsSL -o "$cached.part" "$repository/org/robolectric/android-all-instrumented/$v/$jar" \
+              && echo "$sum  $cached.part" | sha256sum -c --status; then \
+            mv "$cached.part" "$cached"; found=1; break; \
+          fi; \
+          rm -f "$cached.part"; \
+        done; \
+        [ -n "$found" ] || { echo "no source gave $jar with the SHA-256 $sum" >&2; exit 1; }; \
+      fi; \
+      cp "$cached" "/opt/robolectric/$jar"; \
     done; \
     chmod -R a+rX /opt/robolectric
 
