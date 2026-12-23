@@ -74,7 +74,7 @@ Never use a version or a `versionCode` twice.
 
 How-to guide.
 
-Part of [Releasing a milestone](#doc-5bb89bee).
+Part of [Releasing a milestone](#doc-5bb89bee); read first: [Set the version](#doc-3aa6b2ab).
 
 The commit to release passes the project's check and the check of a release candidate (ADR-0011).
 
@@ -97,9 +97,14 @@ The commit to release passes the project's check and the check of a release cand
    Expect `BUILD SUCCESSFUL` at the end of the output.
    The command also writes the unsigned package `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
-Do not release a commit whose check ends with `BUILD FAILED`.
-Mend the failure on a branch and merge it.
+Where a check ends with `BUILD FAILED`, mend the failure on a branch and merge it.
 Then repeat these steps with the new commit.
+
+### What a released commit has passed
+
+Binding.
+
+Release a commit only if both the project's check and `gradle assembleRelease` succeed there (ADR-0011).
 
 ## Tag the commit
 
