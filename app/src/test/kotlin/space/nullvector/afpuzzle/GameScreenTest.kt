@@ -32,7 +32,7 @@ class GameScreenTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val opened: Game
-        get() = rule.activity.let { androidx.lifecycle.ViewModelProvider(it)[GameViewModel::class.java].game }
+        get() = openedGame(rule.activity)
 
     private fun show(game: androidx.compose.runtime.State<Game>) {
         rule.runOnUiThread { rule.activity.setContent { GameScreen(game.value) { _, _ -> } } }

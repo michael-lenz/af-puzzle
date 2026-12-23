@@ -1,8 +1,10 @@
 package space.nullvector.afpuzzle
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,7 +17,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -35,9 +39,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -47,6 +53,7 @@ import space.nullvector.afpuzzle.game.Board
 import space.nullvector.afpuzzle.game.Cell
 import space.nullvector.afpuzzle.game.Game
 import space.nullvector.afpuzzle.game.Piece
+import space.nullvector.afpuzzle.game.SaveProblem
 
 private val BACKGROUND = Color(0xFFFAFAFA)
 private val TEXT = Color(0xFF202124)
@@ -54,6 +61,7 @@ private val EMPTY_CELL = Color(0xFFE0E0E0)
 private val OCCUPIED_CELL = Color(0xFF3F51B5)
 private val PREVIEW_VALID = Color(0xFF9FA8DA)
 private val PREVIEW_INVALID = Color(0xFFE57373)
+private val SCRIM = Color(0x99000000)
 
 /** The cells a slot of the offer has room for along each side, unless a piece of the catalogue is larger. */
 private const val SLOT_CELLS = 5
@@ -73,58 +81,140 @@ private const val DRAGGED_GAP_SHARE = 0.2f
 private const val OFFER_SHARE = 0.2f
 
 /**
- * The score, the board and below it the offer of [game], whose pieces are dragged onto the board.
- * A piece released on the board is handed to [onPlace]. Every rule is [game]'s.
+ * The score and the high score, the board and below it the offer of [game], whose pieces are dragged
+ * onto the board. A piece released on the board is handed to [onPlace]. Every rule is [game]'s.
+ *
+ * While [game] is null, no board, offer or score is shown. A [highScore] of null is not shown. Where
+ * [game] is over, its final score and the high score are shown with the way to a new one; before
+ * that, [unreadable] is told.
  */
 @Composable
-fun GameScreen(game: Game, onPlace: (index: Int, at: Cell) -> Unit) {
+fun GameScreen(
+    game: Game?,
+    highScore: Long? = null,
+    unreadable: Stored.Unreadable? = null,
+    onNewGame: () -> Unit = {},
+    onDismissMessage: () -> Unit = {},
+    onPlace: (index: Int, at: Cell) -> Unit,
+) {
+    Box(Modifier.fillMaxSize().background(BACKGROUND)) {
+        Play(game, highScore, onPlace)
+        if (unreadable != null) {
+            Notice(button = stringResource(R.string.ok), onClick = onDismissMessage) {
+                Line(stringResource(unreadableMessage(unreadable.problem)), "message")
+            }
+        } else if (game != null && game.isOver) {
+            Notice(button = stringResource(R.string.new_game), onClick = onNewGame) {
+                Line(stringResource(R.string.game_over), "game-over")
+                Line(stringResource(R.string.final_score, game.score), "final-score")
+                if (highScore != null) Line(stringResource(R.string.high_score, highScore), "final-high-score")
+            }
+        }
+    }
+}
+
+private fun unreadableMessage(problem: SaveProblem?): Int = when (problem) {
+    null -> R.string.saved_game_not_read
+    SaveProblem.DAMAGED -> R.string.saved_game_damaged
+    SaveProblem.OTHER_VERSION -> R.string.saved_game_other_version
+    SaveProblem.BREAKS_RULES -> R.string.saved_game_breaks_rules
+}
+
+/** A card over the whole screen with [content] and one button; nothing behind it can be touched. */
+@Composable
+private fun Notice(button: String, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(SCRIM)
+            .pointerInput(Unit) { detectTapGestures {} }
+            .safeDrawingPadding()
+            .padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier.background(BACKGROUND).verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            content()
+            BasicText(
+                text = button,
+                modifier = Modifier
+                    .testTag("notice-button")
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .background(OCCUPIED_CELL)
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                style = TextStyle(color = BACKGROUND, fontSize = 20.sp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Line(text: String, tag: String) {
+    BasicText(
+        text = text,
+        modifier = Modifier.testTag(tag),
+        style = TextStyle(color = TEXT, fontSize = 20.sp, textAlign = TextAlign.Center),
+    )
+}
+
+@Composable
+private fun Play(game: Game?, highScore: Long?, onPlace: (index: Int, at: Cell) -> Unit) {
     val drag = remember { DragState() }
     // Changes only when the dragged piece reaches another cell, not at every movement of the finger.
     val target by remember(drag) { derivedStateOf { drag.target() } }
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(BACKGROUND)
             .safeDrawingPadding()
             .padding(16.dp)
             .onGloballyPositioned { drag.screen = it },
     ) {
-        // On a wide screen the offer must not take the board's height.
-        val slotSide = min(
-            (maxWidth - SLOT_GAP * (game.config.offerSize - 1)) / game.config.offerSize,
-            maxHeight * OFFER_SHARE,
-        )
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BasicText(
-                text = stringResource(R.string.score, game.score),
-                modifier = Modifier.testTag("score"),
-                style = TextStyle(color = TEXT, fontSize = 24.sp),
-            )
-            // The board takes the largest square the score and the offer leave.
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                val dragged = drag.dragged
-                val at = target
-                BoardGrid(
-                    board = game.board,
-                    preview = if (dragged != null && at != null) {
-                        dragged.piece.cellsAt(at).filter { it in game.board }.toSet()
-                    } else {
-                        emptySet()
-                    },
-                    previewFits = dragged != null && at != null && game.canPlace(dragged.index, at),
-                    boardSize = game.board.size,
-                    drag = drag,
-                    modifier = Modifier.aspectRatio(1f),
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                if (game != null) Score(stringResource(R.string.score, game.score), "score")
+                if (highScore != null) Score(stringResource(R.string.high_score, highScore), "high-score")
             }
-            Offer(game, slotSide, drag, onPlace)
+            if (game != null) {
+                // On a wide screen the offer must not take the board's height.
+                val slotSide = min(
+                    (this@BoxWithConstraints.maxWidth - SLOT_GAP * (game.config.offerSize - 1)) /
+                        game.config.offerSize,
+                    this@BoxWithConstraints.maxHeight * OFFER_SHARE,
+                )
+                // The board takes the largest square the score and the offer leave.
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val dragged = drag.dragged
+                    val at = target
+                    BoardGrid(
+                        board = game.board,
+                        preview = if (dragged != null && at != null) {
+                            dragged.piece.cellsAt(at).filter { it in game.board }.toSet()
+                        } else {
+                            emptySet()
+                        },
+                        previewFits = dragged != null && at != null && game.canPlace(dragged.index, at),
+                        boardSize = game.board.size,
+                        drag = drag,
+                        modifier = Modifier.aspectRatio(1f),
+                    )
+                }
+                Offer(game, slotSide, drag, onPlace)
+            }
         }
         DraggedPiece(drag)
     }
+}
+
+@Composable
+private fun Score(text: String, tag: String) {
+    BasicText(text = text, modifier = Modifier.testTag(tag), style = TextStyle(color = TEXT, fontSize = 24.sp))
 }
 
 @Composable
@@ -170,7 +260,9 @@ private fun BoardGrid(
 /** One slot for each piece a round offers, all pieces drawn with cells of the same size. */
 @Composable
 private fun Offer(game: Game, slotSide: Dp, drag: DragState, onPlace: (Int, Cell) -> Unit) {
-    val slotCells = maxOf(SLOT_CELLS, game.config.pieces.maxOf { maxOf(it.piece.width, it.piece.height) })
+    // A saved piece need not be one of the catalogue any more.
+    val pieces = game.config.pieces.map { it.piece } + game.offer
+    val slotCells = maxOf(SLOT_CELLS, pieces.maxOf { maxOf(it.width, it.height) })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         for (index in 0 until game.config.offerSize) {
             OfferSlot(index, game.offer.getOrNull(index), slotSide, slotSide / slotCells, drag, onPlace)
