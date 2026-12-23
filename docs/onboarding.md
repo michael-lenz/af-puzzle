@@ -4,21 +4,21 @@
 
 <a id="doc-97a53e3f"></a>
 
-Part of [af-puzzle](../README.md).
+Part of [The documents of af-puzzle](README.md#doc-ac84ad2f).
 
-This document states what a person or an agent needs to work on af-puzzle beside the rules autofac gives for every project.
+This document states what a person or an agent needs to work on af-puzzle beside the rules autofac gives for every project, which autofac's repository holds in `src/autofac/prompts/startup/` (version 1.0.0rc2).
 Its reader is a person joining the project and an agent of the project's autofac instance, who uses it to make and check a change.
 It ends where the rules for every project begin, and it does not say how a reader of the public repository builds the app.
-The link above names no unit of `README.md`, which has no identifier yet (ISSUE-0003).
 
 Its chapters:
 
 - [What this is](#doc-ff6d63a1): the game, the language and the licence.
 - [Where things are](#doc-29936acb): the repositories, the directories, the documentation and the shared paths.
 - [The toolchain](#doc-ca8e9117): what builds the app and what an agent's job lacks.
-- [Which checks run when](#doc-5f22aeff): the check, when it runs and what a red at the push is.
+- [Which checks run when](#doc-5f22aeff): the check and the release check, and when they run.
+- [Run the check and judge a red](#doc-32f2b0c0): the commands of the check, and whether a red at the push is yours.
 - [How a change is finished](#doc-c986061c): what a branch carries beside the code.
-- [Releases and milestones](#doc-da2ffe43): how the schedule is cut.
+- [Releases and milestones](#doc-da2ffe43): how the schedule is cut and what a release is.
 
 ## What this is
 
@@ -46,7 +46,7 @@ The code and the documentation lie in the repository `af-puzzle`, and the record
 | Path in `af-puzzle` | What it holds |
 |---|---|
 | `app/` | the Android application, module `app` (ADR-0002) |
-| `game/` | the rules of the game, module `game`, a plain Kotlin module without Android (ADR-0002); the main line holds no such directory until TASK-0002 is merged |
+| `game/` | the rules of the game, module `game`, a plain Kotlin module without Android (ADR-0002) |
 | `gradle/libs.versions.toml` | the versions of the libraries and plugins |
 | `agent.Dockerfile` | the toolchain of the agents' jobs and of the checks |
 | `README.md`, `docs/` | the documentation |
@@ -59,6 +59,9 @@ A decision is read by its id, for example the module boundary:
 ```
 pmtk-adr show ADR-0002
 ```
+
+Run it in a clone of the register, and expect the record's text, which opens with `id: ADR-0002`.
+This example is not checked automatically: it reads the register, which the checks do not read.
 
 ## The toolchain
 
@@ -74,6 +77,7 @@ Part of [Joining af-puzzle](#doc-97a53e3f).
 - No emulator runs in an agent's container, so no job runs `connectedAndroidTest` (ISSUE-0005). Tests run on the JVM (ADR-0004).
 - The checks run without a network, on the dependencies in the image.
 - A Robolectric test needs the Android jar of its API level named in `ROBOLECTRIC_ANDROID_ALL` in `agent.Dockerfile` (ADR-0004); without the jar it fails offline and names it.
+- The image build takes each of these jars only if its SHA-256 is the one `ROBOLECTRIC_SHA256` in `agent.Dockerfile` names for it, and fails and names the jar otherwise (ADR-0012). Change the two lists together.
 - A job cannot run Docker, so it cannot build the image from a changed `agent.Dockerfile`.
 
 ## Which checks run when
@@ -86,35 +90,59 @@ Part of [Joining af-puzzle](#doc-97a53e3f).
 
 The project has one check, which runs before the work and before the push: the build of the debug package, the unit tests and the lint of every module.
 A job that has `AUTOFAC_CHECKS` set runs the check before the push with `autofac finish`, from the checks the instance declares.
-No record sets a further check for a release candidate (ISSUE-0014).
+A release candidate takes one further check, `gradle assembleRelease`, which runs on the commit to be released (ADR-0011): [Check the commit](releasing.md#doc-86bfd14c).
+For example, a branch that changes only a document under `docs/` runs the check before its push as any branch does.
+The commands of the check and the classification of a red at the push stand in [Run the check and judge a red](#doc-32f2b0c0).
+
+## Run the check and judge a red
+
+<a id="doc-32f2b0c0"></a>
+
+How-to guide.
+
+Part of [Joining af-puzzle](#doc-97a53e3f); read first: [Which checks run when](#doc-5f22aeff).
+
+These steps run the project's check and tell whether a red at the push is one you did not cause.
+You need the [toolchain](#doc-ca8e9117) and a checkout of `af-puzzle`.
+In the steps, `<commit>` is the id of the main line's commit you merged, `<task>` the name of the failing task, such as `:app:testDebugUnitTest`, and `<class>` the name of the failing test class.
+The commands of steps 2 to 4 are not checked automatically: their values exist only after a red.
 
 ### The check and a red at the push
 
 Binding.
 
-Run the check in the root of the checkout before the work, and on the branch with the main line merged before the push:
+1. Run the check in the root of the checkout before the work, and on the branch with the main line merged before the push:
 
-```
-gradle assembleDebug testDebugUnitTest lintDebug
-```
+   ```
+   gradle assembleDebug testDebugUnitTest lintDebug
+   ```
 
-Expect `BUILD SUCCESSFUL` at the end of the output.
-Treat `BUILD FAILED` as a red, and read the task and the test it names above that line.
+   Expect `BUILD SUCCESSFUL` at the end of the output.
+   Treat `BUILD FAILED` as a red, and read the task and the test it names above that line.
+2. At a red at the push, check out `<commit>` beside your clone:
 
-Count a red at the push as one you did not cause only if the same test, or the same task where no test fails, is red alone at the main line's commit you merged.
-Check out that commit beside your clone, where `<commit>` is its id:
+   ```
+   git worktree add --detach /tmp/af-puzzle-main <commit>
+   ```
 
-```
-git worktree add --detach /tmp/af-puzzle-main <commit>
-```
+   Expect a line that starts with `HEAD is now at` and gives the id of `<commit>`.
+   Where Git says that `/tmp/af-puzzle-main` already exists, run `git worktree remove /tmp/af-puzzle-main` and repeat this step.
+3. Run the failing task there:
 
-Run the failing task there, where `<task>` is its name, such as `:app:testDebugUnitTest`:
+   ```
+   gradle -p /tmp/af-puzzle-main <task>
+   ```
 
-```
-gradle -p /tmp/af-puzzle-main <task>
-```
+   Expect `BUILD FAILED` with the same test, or the same task where no test fails, if the red is one you did not cause.
+4. To run the one failing class of a unit test, add `--tests` to the task:
 
-Add `--tests '<class>'` to the task of a unit test to run the one failing class, where `<class>` is its name.
+   ```
+   gradle -p /tmp/af-puzzle-main <task> --tests '<class>'
+   ```
+
+   Expect the same result as in step 3.
+5. Count the red as one you did not cause only if the same test, or the same task where no test fails, is red alone at `<commit>`.
+   Treat every other red as one you caused.
 
 ## How a change is finished
 
@@ -136,6 +164,15 @@ Reference.
 
 Part of [Joining af-puzzle](#doc-97a53e3f).
 
-The milestones are cut by release stage, `alpha`, `beta` and `1.0`, beside a backlog; `pmtk-schedule list` gives their dates.
+The milestones are cut by release stage, `alpha`, `beta` and `1.0`, beside a backlog.
+Each milestone but the backlog is one release of the app (ADR-0011): [Releasing a milestone](releasing.md#doc-5bb89bee).
 For example, a requirement of the milestone `alpha` is one the game needs to be played.
-How a release is built, signed and published is not decided (ISSUE-0014).
+
+The milestones and their dates are listed by this command:
+
+```
+pmtk-schedule list
+```
+
+Run it in a clone of the register, and expect one row for each milestone, among them `alpha`, `beta` and `1.0`, with its date in the column `DUE`.
+This example is not checked automatically: it reads the register, which the checks do not read.
