@@ -55,7 +55,7 @@ RUN set -e; \
     rm -rf /tmp/tools.zip /tmp/.android
 
 # The SHA-256 of each jar of ROBOLECTRIC_ANDROID_ALL, as <version>=<sum>, from the
-# .sha256 file beside the jar on Maven Central (ADR-0012). A version without one
+# .sha256 file beside the jar on Maven Central (ADR-0013). A version without one
 # fails the build.
 ARG ROBOLECTRIC_SHA256="\
 10-robolectric-5803371-i7=700fb3bb88ff346969b955241b86d2f55d395488bf5df1e8eddfbd003980c78a \
@@ -69,8 +69,8 @@ ARG ROBOLECTRIC_SHA256="\
 
 # A jar is downloaded only where the builder's cache does not hold it, since Maven
 # Central limits the downloads of a file by one address: from Maven Central, and
-# where that fails from Google's mirror of it (ADR-0012). The mirror serves this
-# step alone.
+# where that fails from Google's mirror of it (ADR-0013). The mirror serves this
+# step and the one for ARTIFACT_SHA256 below alone.
 RUN --mount=type=cache,id=robolectric-android-all,target=/var/cache/robolectric,sharing=locked set -e; \
     mkdir -p /opt/robolectric; \
     for v in $ROBOLECTRIC_ANDROID_ALL; do \
@@ -97,6 +97,40 @@ RUN --mount=type=cache,id=robolectric-android-all,target=/var/cache/robolectric,
     done; \
     chmod -R a+rX /opt/robolectric
 
+# Single files of Maven Central that Gradle needs, each as <path>=<SHA-256>, the
+# path as under a Maven repository (ADR-0013). A module version enters the list
+# only if the build already resolves it from Maven Central and Maven Central has
+# refused it to an image build or a job; list its .pom with its other files. The
+# sums are those of Maven Central.
+ARG ARTIFACT_SHA256="\
+org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.jar=a6c34d92c990754e5aee076032a36f8e38fcacb5eb878ebe0a324509f3864eef \
+org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.pom=fca7dfc0e6a41dde9a3e835218c98628c0a8d4909679eda790ac684354fdfd70"
+
+# Fetched and checked as the jars above, into a directory laid out as a Maven
+# repository, from which alone Gradle takes these module versions (below).
+RUN --mount=type=cache,id=af-puzzle-artifacts,target=/var/cache/artifacts,sharing=locked set -e; \
+    mkdir -p /opt/artifacts; \
+    for entry in $ARTIFACT_SHA256; do \
+      path="${entry%%=*}"; \
+      sum="${entry#*=}"; \
+      cached="/var/cache/artifacts/$path"; \
+      mkdir -p "${cached%/*}" "/opt/artifacts/${path%/*}"; \
+      if ! echo "$sum  $cached" | sha256sum -c --status 2>/dev/null; then \
+        found=""; \
+        for repository in https://repo.maven.apache.org/maven2 \
+            https://maven-central.storage-download.googleapis.com/maven2; do \
+          if curl -fsSL -o "$cached.part" "$repository/$path" \
+              && echo "$sum  $cached.part" | sha256sum -c --status; then \
+            mv "$cached.part" "$cached"; found=1; break; \
+          fi; \
+          rm -f "$cached.part"; \
+        done; \
+        [ -n "$found" ] || { echo "no source gave $path with the SHA-256 $sum" >&2; exit 1; }; \
+      fi; \
+      cp "$cached" "/opt/artifacts/$path"; \
+    done; \
+    chmod -R a+rX /opt/artifacts
+
 # The project's Gradle files alone, no source: autofac hashes what is copied here
 # into the image's tag, so the image is built anew when these change and not at
 # every commit. Name buildSrc or build-logic here too where the project has one.
@@ -115,6 +149,34 @@ RUN set -e; \
     rm /tmp/gradle.zip; \
     mv /opt/gradle-* /opt/gradle; \
     chmod -R a+rX /opt/gradle
+
+# Every run of this Gradle, in the image build, a job or a check, takes the module
+# versions of /opt/artifacts, one for each .pom there, from that directory alone
+# (ADR-0013).
+COPY --chmod=0644 <<'EOF' /opt/gradle/init.d/image-artifacts.gradle
+settingsEvaluated { s ->
+  def directory = new File('/opt/artifacts')
+  def modules = []
+  directory.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+    if (file.name.endsWith('.pom')) {
+      def version = file.parentFile
+      def artifact = version.parentFile
+      def group = directory.toPath().relativize(artifact.parentFile.toPath()).join('.')
+      modules << [group, artifact.name, version.name]
+    }
+  }
+  s.dependencyResolutionManagement.repositories { repositories ->
+    repositories.exclusiveContent { content ->
+      content.forRepository {
+        repositories.maven { name = 'imageArtifacts'; url = directory.toURI() }
+      }
+      content.filter { filter ->
+        modules.each { filter.includeVersion(it[0], it[1], it[2]) }
+      }
+    }
+  }
+}
+EOF
 
 # The command `gradle`: with a proxy in the environment (a job) it hands it to the
 # JVM, which does not read HTTPS_PROXY itself; without one (autofac's checks run
@@ -160,12 +222,16 @@ EOF
 # The dependencies, into a cache Gradle reads and never writes. The first run has
 # to succeed. The second builds an empty stand-in of each module, for what
 # the Android plugin and Kotlin download only as they work; it may fail where the
-# project needs its real sources, and says so.
-RUN set -e; \
+# project needs its real sources, and says so. A download that fails in it, such
+# as one Maven Central refuses with 429, fails the image build: the first run
+# passes over what it cannot fetch, and the image would lack it. What was
+# downloaded stays in a cache of the image builder, so that the next build
+# fetches only what is still missing.
+RUN --mount=type=cache,id=af-puzzle-gradle,target=/var/cache/gradle-prefetch,sharing=locked set -e; \
     mkdir -p /opt/prefetch /opt/gradle-cache/modules-2; \
     cd /opt/prefetch; \
     if ls settings.gradle* >/dev/null 2>&1; then \
-      export GRADLE_USER_HOME=/opt/prefetch-home; \
+      export GRADLE_USER_HOME=/var/cache/gradle-prefetch; \
       n=0; \
       for build in $(find . -name 'build.gradle*'); do \
         n=$((n + 1)); \
@@ -175,12 +241,19 @@ RUN set -e; \
         printf 'package autofac.prefetch%s\n\ninternal class Prefetch\n' "$n" > "$src/kotlin/Prefetch.kt"; \
       done; \
       /opt/gradle/bin/gradle --no-daemon --no-configuration-cache -I /opt/prefetch.init.gradle autofacPrefetch; \
+      status=0; \
       /opt/gradle/bin/gradle --no-daemon --no-configuration-cache --continue assembleDebug testDebugUnitTest lintDebug \
-        || echo "WARNING: the stand-in build failed; check the image with a build of the app without network" >&2; \
+        > /tmp/stand-in.log 2>&1 || status=$?; \
+      cat /tmp/stand-in.log; \
+      if grep -E "Could not (download|GET|HEAD) " /tmp/stand-in.log; then \
+        echo "the stand-in build could not download what the lines above name; the image would lack it" >&2; \
+        exit 1; \
+      fi; \
+      rm /tmp/stand-in.log; \
+      [ "$status" = 0 ] || echo "WARNING: the stand-in build failed; check the image with a build of the app without network" >&2; \
       rm -rf /opt/gradle-cache/modules-2; \
       cp -r "$GRADLE_USER_HOME/caches/modules-2" /opt/gradle-cache/modules-2; \
       find /opt/gradle-cache \( -name '*.lock' -o -name gc.properties \) -delete; \
-      rm -rf "$GRADLE_USER_HOME"; \
     else \
       echo "no settings.gradle in the build context: no dependencies fetched" >&2; \
     fi; \
