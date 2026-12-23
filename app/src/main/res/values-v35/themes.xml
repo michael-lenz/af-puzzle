@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From API level 35 on the app is drawn behind a transparent status bar, over its near-white
+         screen: the bar's icons must be dark. -->
+    <style name="Theme.AFPuzzle" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
