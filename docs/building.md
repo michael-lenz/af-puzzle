@@ -11,7 +11,7 @@ These steps build the debug package of AF Puzzle from the source and install it 
 You need Git, a network connection and these tools; the build is tried with the versions named here, on Linux:
 
 - JDK 21.
-- Gradle 9.4.1, on the `PATH` as `gradle`: the repository holds no Gradle wrapper, so there is no `./gradlew`.
+- Gradle 9.4.1, on the `PATH` as `gradle`, since the repository holds [no Gradle wrapper](onboarding.md#doc-ca8e9117).
 - The command line tools of the Android SDK, with `sdkmanager` on the `PATH`, and the environment variable `ANDROID_HOME` set to the directory of the SDK.
 
 To install the package, you also need a device with Android 10 or later, with USB debugging turned on and connected to the computer.
@@ -19,22 +19,28 @@ To install the package, you also need a device with Android 10 or later, with US
 The project's checks run the command of step 4 automatically.
 They do not run the other commands, which need a network connection or a device.
 
-1. Install the packages of the Android SDK that the build names, and accept their licences when asked:
+1. Install the packages of the Android SDK that the build names:
 
    ```
    sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
    ```
 
+   Accept each licence the command asks about.
    Expect `sdkmanager --list_installed` to list all three.
-2. Clone the repository and change into it:
+2. Clone the repository:
 
    ```
    git clone https://github.com/michael-lenz/af-puzzle.git
+   ```
+
+   Change into the directory of the clone:
+
+   ```
    cd af-puzzle
    ```
 
    Expect `ls` to show `settings.gradle.kts`.
-3. To build a released version instead of the newest source, check out its tag, where `<version>` is the version of the release:
+3. To build a released version instead of the newest source, check out [its tag](releasing.md#doc-e58860be), where `<version>` is the version of the release:
 
    ```
    git checkout v<version>
@@ -59,14 +65,16 @@ They do not run the other commands, which need a network connection or a device.
    Opened, it shows [the game screen](screen.md#doc-5559c320).
 
 A failed build ends with `BUILD FAILED`, and the text below `What went wrong` names the cause.
-Remove the cause and repeat step 4:
+Remove the cause.
+Then repeat step 4.
+Two causes and what removes them:
 
 - `SDK location not found`: set `ANDROID_HOME` to the directory of the Android SDK.
 - A dependency that could not be resolved or downloaded: check the network connection.
 
 A failed installation names its cause too:
 
-- `no devices/emulators found`: connect the device, turn on USB debugging and confirm the question the device asks. Then repeat step 5.
-- `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the device holds the app signed with another key, such as a debug package built on another computer. Uninstall that app, which deletes its saved game and its high score, and repeat step 5.
+- `no devices/emulators found`: connect the device. Turn on USB debugging. Confirm the question the device asks. Then repeat step 5.
+- `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the device holds the app signed with another key, such as a debug package built on another computer. Uninstall that app, which deletes its saved game and its high score. Then repeat step 5.
 
 To test a change to the source, run [the project's check](onboarding.md#doc-32f2b0c0).
