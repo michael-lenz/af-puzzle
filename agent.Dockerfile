@@ -160,12 +160,16 @@ EOF
 # The dependencies, into a cache Gradle reads and never writes. The first run has
 # to succeed. The second builds an empty stand-in of each module, for what
 # the Android plugin and Kotlin download only as they work; it may fail where the
-# project needs its real sources, and says so.
-RUN set -e; \
+# project needs its real sources, and says so. A download that fails in it, such
+# as one Maven Central refuses with 429, fails the image build: the first run
+# passes over what it cannot fetch, and the image would lack it. What was
+# downloaded stays in a cache of the image builder, so that the next build
+# fetches only what is still missing.
+RUN --mount=type=cache,id=af-puzzle-gradle,target=/var/cache/gradle-prefetch,sharing=locked set -e; \
     mkdir -p /opt/prefetch /opt/gradle-cache/modules-2; \
     cd /opt/prefetch; \
     if ls settings.gradle* >/dev/null 2>&1; then \
-      export GRADLE_USER_HOME=/opt/prefetch-home; \
+      export GRADLE_USER_HOME=/var/cache/gradle-prefetch; \
       n=0; \
       for build in $(find . -name 'build.gradle*'); do \
         n=$((n + 1)); \
@@ -175,12 +179,19 @@ RUN set -e; \
         printf 'package autofac.prefetch%s\n\ninternal class Prefetch\n' "$n" > "$src/kotlin/Prefetch.kt"; \
       done; \
       /opt/gradle/bin/gradle --no-daemon --no-configuration-cache -I /opt/prefetch.init.gradle autofacPrefetch; \
+      status=0; \
       /opt/gradle/bin/gradle --no-daemon --no-configuration-cache --continue assembleDebug testDebugUnitTest lintDebug \
-        || echo "WARNING: the stand-in build failed; check the image with a build of the app without network" >&2; \
+        > /tmp/stand-in.log 2>&1 || status=$?; \
+      cat /tmp/stand-in.log; \
+      if grep -E "Could not (download|GET|HEAD) " /tmp/stand-in.log; then \
+        echo "the stand-in build could not download what the lines above name; the image would lack it" >&2; \
+        exit 1; \
+      fi; \
+      rm /tmp/stand-in.log; \
+      [ "$status" = 0 ] || echo "WARNING: the stand-in build failed; check the image with a build of the app without network" >&2; \
       rm -rf /opt/gradle-cache/modules-2; \
       cp -r "$GRADLE_USER_HOME/caches/modules-2" /opt/gradle-cache/modules-2; \
       find /opt/gradle-cache \( -name '*.lock' -o -name gc.properties \) -delete; \
-      rm -rf "$GRADLE_USER_HOME"; \
     else \
       echo "no settings.gradle in the build context: no dependencies fetched" >&2; \
     fi; \
