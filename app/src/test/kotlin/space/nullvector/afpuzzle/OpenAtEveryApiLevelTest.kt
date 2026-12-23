@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.lifecycle.ViewModelProvider
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -25,12 +24,12 @@ class OpenAtEveryApiLevelTest {
     @Test
     fun theAppOpensPlacesAPieceAndShowsTheScore() {
         assertTrue(Build.VERSION.SDK_INT in 29..36)
+        val game = openedGame(rule.activity)
+        rule.waitForIdle()
         rule.onNodeWithTag("score")
             .assertIsDisplayed()
             .assertTextEquals(rule.activity.getString(R.string.score, 0L))
 
-        val model = ViewModelProvider(rule.activity)[GameViewModel::class.java]
-        val game = model.game
         rule.drag(game, 0, Cell(0, 0))
         rule.release()
         // One point for each cell, as the configuration is delivered.

@@ -10,7 +10,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import androidx.lifecycle.ViewModelProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -30,7 +29,7 @@ class DragAndDropTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val opened: Game
-        get() = ViewModelProvider(rule.activity)[GameViewModel::class.java].game
+        get() = openedGame(rule.activity)
 
     /** Shows a game of pieces of one shape, whose moves the screen makes; the game is read from the result. */
     private fun show(vararg rows: String): () -> Game {

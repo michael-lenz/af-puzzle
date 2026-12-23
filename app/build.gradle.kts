@@ -18,6 +18,14 @@ android {
         versionName = "0.1.0"
     }
 
+    buildTypes {
+        debug {
+            // A second language made up by the build from every English text, in the debug package
+            // alone: a test shows with it that no text of the screen is left in the code (REQ-0029).
+            isPseudoLocalesEnabled = true
+        }
+    }
+
     buildFeatures {
         compose = true
     }
