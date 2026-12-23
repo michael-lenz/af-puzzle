@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T15:45:54Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0030_checks-af-puzzle-are
+old: 0000000000000000000000000000000000000000
+new: 1c87993f6a1c9cacb71f60d145f2a3e03255ba30
+handle: af-builder-i1
+job: builder-i1-20261223T154035Z-c6b0
