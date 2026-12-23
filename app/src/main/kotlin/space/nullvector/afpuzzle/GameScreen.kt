@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -177,7 +178,8 @@ private fun Play(game: Game?, highScore: Long?, onPlace: (index: Int, at: Cell) 
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            // Side by side, or the high score below the score where the row is too narrow for both.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally)) {
                 if (game != null) Score(stringResource(R.string.score, game.score), "score")
                 if (highScore != null) Score(stringResource(R.string.high_score, highScore), "high-score")
             }
