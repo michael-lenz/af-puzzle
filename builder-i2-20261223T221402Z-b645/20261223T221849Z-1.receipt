@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T22:18:49Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0041_pmtk-reads-test-marks
+old: 0000000000000000000000000000000000000000
+new: 60a7b7605c2be9ef6434def068556967cd38c877
+handle: af-builder-i2
+job: builder-i2-20261223T221402Z-b645
