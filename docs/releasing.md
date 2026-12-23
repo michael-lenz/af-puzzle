@@ -24,16 +24,7 @@ How-to guide.
 
 Part of [Releasing a milestone](#doc-5bb89bee).
 
-The milestone and the main line carry the version of the release, which this table gives.
-
-| Milestone | `<version>`, also `versionName` | `versionCode` |
-|---|---|---|
-| `alpha` | 0.1.0 | 1 |
-| `beta` | 0.2.0 | 2 |
-| `1.0` | 1.0.0 | 3 |
-
-A release after `1.0` takes a higher version and the next whole number as `versionCode`.
-Never use a version or a `versionCode` twice.
+The milestone and the main line carry the version of the release, which the table under "The versions of the releases", below the steps, gives.
 
 1. In the clone of the register, set the milestone's version:
 
@@ -62,13 +53,28 @@ Never use a version or a `versionCode` twice.
 Where `pmtk-schedule` refuses the change, do what its message names and run the command again.
 Correct a version that is wrong on the main line on a further branch, as long as no tag of it was pushed.
 
+### The versions of the releases
+
+Binding.
+
+Release each milestone under the version and the `versionCode` of this table (ADR-0011).
+
+| Milestone | `<version>`, also `versionName` | `versionCode` |
+|---|---|---|
+| `alpha` | 0.1.0 | 1 |
+| `beta` | 0.2.0 | 2 |
+| `1.0` | 1.0.0 | 3 |
+
+Give a release after `1.0` a higher version and the next whole number as `versionCode`.
+Never use a version or a `versionCode` twice.
+
 ## Check the commit
 
 <a id="doc-86bfd14c"></a>
 
 How-to guide.
 
-Part of [Releasing a milestone](#doc-5bb89bee).
+Part of [Releasing a milestone](#doc-5bb89bee); read first: [Set the version](#doc-3aa6b2ab).
 
 The commit to release passes the project's check and the check of a release candidate (ADR-0011).
 
@@ -91,9 +97,14 @@ The commit to release passes the project's check and the check of a release cand
    Expect `BUILD SUCCESSFUL` at the end of the output.
    The command also writes the unsigned package `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
-Do not release a commit whose check ends with `BUILD FAILED`.
-Mend the failure on a branch and merge it.
+Where a check ends with `BUILD FAILED`, mend the failure on a branch and merge it.
 Then repeat these steps with the new commit.
+
+### What a released commit has passed
+
+Binding.
+
+Release a commit only if both the project's check and `gradle assembleRelease` succeed there (ADR-0011).
 
 ## Tag the commit
 
