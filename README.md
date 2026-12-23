@@ -18,4 +18,5 @@ To build the app and play it, start with [Build the app from source and install 
 The documentation provides units of the types `How-to guide.`, `Reference.` and `Explanation.`
 
 Michael Lenz answers for the documentation.
-Report an error in it as an issue at <https://github.com/michael-lenz/af-puzzle/issues>, and name the document and the sentence.
+Report an error in it as an issue at <https://github.com/michael-lenz/af-puzzle/issues>.
+Name the document and the sentence in the issue.
