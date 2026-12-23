@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T17:27:17Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0004_project-has-no-glossary
+old: 0000000000000000000000000000000000000000
+new: 771d4d5afe87ff5fc80c1271e9589ed5272a58dd
+handle: af-editor-i1
+job: editor-i1-20261223T172307Z-9def
