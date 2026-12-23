@@ -67,9 +67,9 @@ class DragAndDropTest {
         assertEquals(doesNotFit, previewed(game, R.string.cell_preview_invalid))
     }
 
-    // REQ-0009, REQ-0011, REQ-0020: in the app as it opens, the pieces taken in another order than shown.
+    // In the app as it opens, the pieces taken in another order than shown.
     @Test
-    fun draggedPiecesArePlacedInAnyOrderAndTheScoreRises() {
+    fun `REQ-0009_REQ-0011_REQ-0020_draggedPiecesArePlacedInAnyOrderAndTheScoreRises`() {
         for (index in listOf(2, 0, 0)) {
             val before = opened
             val piece = before.offer[index]
@@ -90,9 +90,9 @@ class DragAndDropTest {
         }
     }
 
-    // REQ-0006: the piece keeps its shape while it is dragged and on the board.
+    // The piece keeps its shape while it is dragged and on the board.
     @Test
-    fun aDraggedPieceKeepsItsShape() {
+    fun `REQ-0006_aDraggedPieceKeepsItsShape`() {
         val game = show("XX.", ".XX")()
         rule.drag(game, 0, Cell(2, 3))
         game.offer[0].cells.forEach {
@@ -103,9 +103,9 @@ class DragAndDropTest {
         assertPreview(game, fits = game.offer[0].cellsAt(Cell(2, 3)).toSet(), doesNotFit = emptySet())
     }
 
-    // REQ-0011: the dragged piece is as large as on the board and stays under the finger.
+    // The dragged piece is as large as on the board and stays under the finger.
     @Test
-    fun theDraggedPieceLiesOverItsTarget() {
+    fun `REQ-0011_theDraggedPieceLiesOverItsTarget`() {
         val game = show("XX")()
         rule.drag(game, 1, Cell(4, 2))
         val dragged = rule.onNodeWithTag("dragged").fetchSemanticsNode().boundsInRoot
@@ -116,9 +116,8 @@ class DragAndDropTest {
         assertEquals(2 * cell, dragged.width, 2f)
     }
 
-    // REQ-0015
     @Test
-    fun thePreviewTellsAValidTargetFromAnOccupiedOne() {
+    fun `REQ-0015_thePreviewTellsAValidTargetFromAnOccupiedOne`() {
         val current = show("XX")
         place(current(), 0, Cell(3, 3))
         val game = current()
@@ -131,9 +130,9 @@ class DragAndDropTest {
         assertPreview(game, fits = emptySet(), doesNotFit = setOf(Cell(3, 4), Cell(3, 5)))
     }
 
-    // REQ-0015: partly outside the board previews as invalid, wholly outside not at all.
+    // Partly outside the board previews as invalid, wholly outside not at all.
     @Test
-    fun aPieceOutsideTheBoardPreviewsAsInvalidOrNotAtAll() {
+    fun `REQ-0015_aPieceOutsideTheBoardPreviewsAsInvalidOrNotAtAll`() {
         val game = show("XX", "XX")()
         rule.drag(game, 0, Cell(2, 7))
         assertPreview(game, fits = emptySet(), doesNotFit = setOf(Cell(2, 7), Cell(3, 7)))
@@ -151,9 +150,8 @@ class DragAndDropTest {
         }
     }
 
-    // REQ-0014
     @Test
-    fun aPieceReleasedOnAnInvalidTargetReturnsToTheOffer() {
+    fun `REQ-0014_aPieceReleasedOnAnInvalidTargetReturnsToTheOffer`() {
         val current = show("XX")
         place(current(), 0, Cell(3, 3))
         val game = current()
@@ -167,9 +165,9 @@ class DragAndDropTest {
         }
     }
 
-    // REQ-0014: a drag the system takes away places nothing, even over a valid target.
+    // A drag the system takes away places nothing, even over a valid target.
     @Test
-    fun aCancelledDragPlacesNothing() {
+    fun `REQ-0014_aCancelledDragPlacesNothing`() {
         val game = opened
         rule.drag(game, 0, firstPlace(game, 0))
         rule.onRoot().performTouchInput { cancel() }
@@ -179,9 +177,9 @@ class DragAndDropTest {
         rule.onNodeWithTag("dragged").assertDoesNotExist()
     }
 
-    // REQ-0009, REQ-0011: a second finger takes no second piece.
+    // A second finger takes no second piece.
     @Test
-    fun onlyOnePieceIsDraggedAtATime() {
+    fun `REQ-0009_REQ-0011_onlyOnePieceIsDraggedAtATime`() {
         val current = show("XX")
         val game = current()
         rule.drag(game, 0, Cell(2, 2))
@@ -196,10 +194,10 @@ class DragAndDropTest {
         assertEquals(2L, current().score)
     }
 
-    // REQ-0011: on a wide screen too.
+    // On a wide screen too.
     @Test
     @Config(qualifiers = "w800dp-h360dp-land")
-    fun aPieceIsPlacedOnAWideScreen() {
+    fun `REQ-0011_aPieceIsPlacedOnAWideScreen`() {
         val current = show("XXX")
         place(current(), 1, Cell(7, 5))
         assertEquals(3L, current().score)

@@ -86,9 +86,9 @@ class StoredGameTest {
         return opened()
     }
 
-    // REQ-0026: the first start.
+    // The first start.
     @Test
-    fun theFirstStartOpensANewGameWithoutAMessage() {
+    fun `REQ-0026_theFirstStartOpensANewGameWithoutAMessage`() {
         start()
         val game = opened()
         assertEquals(0L, game.score)
@@ -98,9 +98,8 @@ class StoredGameTest {
         assertTrue("a new game is stored at once", gameFile.isFile)
     }
 
-    // REQ-0026
     @Test
-    fun aGameClosedAfterSomePlacementsContinues() {
+    fun `REQ-0026_aGameClosedAfterSomePlacementsContinues`() {
         start()
         repeat(2) {
             val game = opened()
@@ -119,9 +118,8 @@ class StoredGameTest {
         assertAbsent("message")
     }
 
-    // REQ-0026, REQ-0022
     @Test
-    fun nothingOfAGameAndNoHighScoreIsShownWhileTheyAreRead() {
+    fun `REQ-0026_REQ-0022_nothingOfAGameAndNoHighScoreIsShownWhileTheyAreRead`() {
         storeHighScore(42)
         val read = CountDownLatch(1)
         GameStore.thread.execute { read.await() }
@@ -136,9 +134,9 @@ class StoredGameTest {
         assertHighScore(42)
     }
 
-    // REQ-0022: 0 before the first game has ended, also after a restart.
+    // 0 before the first game has ended, also after a restart.
     @Test
-    fun theHighScoreReadsZeroBeforeTheFirstGameHasEnded() {
+    fun `REQ-0022_theHighScoreReadsZeroBeforeTheFirstGameHasEnded`() {
         start()
         opened()
         assertHighScore(0)
@@ -147,18 +145,17 @@ class StoredGameTest {
         assertHighScore(0)
     }
 
-    // REQ-0022
     @Test
-    fun nothingStandsInPlaceOfAHighScoreThatCannotBeRead() {
+    fun `REQ-0022_nothingStandsInPlaceOfAHighScoreThatCannotBeRead`() {
         highScoreFile.writeText("damaged")
         start()
         rule.assertShows(opened())
         assertAbsent("high-score", "message")
     }
 
-    // REQ-0025, REQ-0021: a game played to its end, and a new one from there.
+    // A game played to its end, and a new one from there.
     @Test
-    fun theEndShowsBothScoresAndStartsANewGame() {
+    fun `REQ-0025_REQ-0021_theEndShowsBothScoresAndStartsANewGame`() {
         storeHighScore(100)
         endTheGame(startAGameAboutToEnd())
 
@@ -176,9 +173,9 @@ class StoredGameTest {
         assertTrue(gameFile.isFile)
     }
 
-    // REQ-0026: with no game in progress after one that ended, the app opens with a new game.
+    // With no game in progress after one that ended, the app opens with a new game.
     @Test
-    fun aStartAfterAGameThatEndedOpensANewGame() {
+    fun `REQ-0026_aStartAfterAGameThatEndedOpensANewGame`() {
         endTheGame(startAGameAboutToEnd())
         start()
         val game = opened()
@@ -187,9 +184,8 @@ class StoredGameTest {
         assertAbsent("message", "game-over")
     }
 
-    // REQ-0021
     @Test
-    fun aHigherScoreReplacesTheHighScoreAndIsThereAfterARestart() {
+    fun `REQ-0021_aHigherScoreReplacesTheHighScoreAndIsThereAfterARestart`() {
         storeHighScore(50)
         endTheGame(startAGameAboutToEnd())
         assertText("final-high-score", R.string.high_score, 51L)
@@ -198,9 +194,8 @@ class StoredGameTest {
         assertHighScore(51)
     }
 
-    // REQ-0021
     @Test
-    fun anEqualOrLowerScoreLeavesTheHighScore() {
+    fun `REQ-0021_anEqualOrLowerScoreLeavesTheHighScore`() {
         for (stored in listOf(51L, 52L)) {
             storeHighScore(stored)
             // Written otherwise than the app writes it, so that a rewrite would be seen.
@@ -212,9 +207,9 @@ class StoredGameTest {
         }
     }
 
-    // REQ-0021, as ADR-0008 amends it.
+    // What is asked here is as ADR-0008 amends it.
     @Test
-    fun aHighScoreThatCannotBeReadAtTheEndEitherIsReplaced() {
+    fun `REQ-0021_aHighScoreThatCannotBeReadAtTheEndEitherIsReplaced`() {
         highScoreFile.writeText("damaged")
         endTheGame(startAGameAboutToEnd())
         assertText("final-high-score", R.string.high_score, 51L)
@@ -223,9 +218,9 @@ class StoredGameTest {
         assertHighScore(51)
     }
 
-    // REQ-0021, as ADR-0008 amends it.
+    // What is asked here is as ADR-0008 amends it.
     @Test
-    fun aHighScoreThatCanBeReadAgainAtTheEndIsKeptUnlessTheScoreIsHigher() {
+    fun `REQ-0021_aHighScoreThatCanBeReadAgainAtTheEndIsKeptUnlessTheScoreIsHigher`() {
         for ((stored, after) in listOf(90L to 90L, 7L to 51L)) {
             highScoreFile.writeText("damaged")
             val game = startAGameAboutToEnd()
@@ -237,9 +232,9 @@ class StoredGameTest {
         }
     }
 
-    // REQ-0021: the last move is offered again rather than the high score lost (ADR-0006, point 5).
+    // The last move is offered again rather than the high score lost (ADR-0006, point 5).
     @Test
-    fun theSavedGameIsKeptWhereTheHighScoreCannotBeWritten() {
+    fun `REQ-0021_theSavedGameIsKeptWhereTheHighScoreCannotBeWritten`() {
         // A directory where the new content is to be written.
         File(context.filesDir, "high-score.json.new").mkdirs()
         endTheGame(startAGameAboutToEnd())
@@ -261,9 +256,8 @@ class StoredGameTest {
         assertNull(inApp { model(it).unreadable })
     }
 
-    // REQ-0027
     @Test
-    fun aDamagedSavedGameGivesAMessageAndANewGame() {
+    fun `REQ-0027_aDamagedSavedGameGivesAMessageAndANewGame`() {
         assertMessage(R.string.saved_game_damaged) { gameFile.writeText(aboutToEnd().dropLast(9)) }
         // The new game has replaced the damaged one.
         start()
@@ -271,17 +265,16 @@ class StoredGameTest {
         assertAbsent("message")
     }
 
-    // REQ-0027
     @Test
-    fun aSavedGameOfAnotherVersionGivesAMessageAndANewGame() {
+    fun `REQ-0027_aSavedGameOfAnotherVersionGivesAMessageAndANewGame`() {
         assertMessage(R.string.saved_game_other_version) {
             gameFile.writeText(aboutToEnd().replace("\"version\":1", "\"version\":2"))
         }
     }
 
-    // REQ-0027: a board of another size than the app's.
+    // A board of another size than the app's.
     @Test
-    fun aSavedGameOfAnotherBoardSizeGivesAMessageAndANewGame() {
+    fun `REQ-0027_aSavedGameOfAnotherBoardSizeGivesAMessageAndANewGame`() {
         assertMessage(R.string.saved_game_breaks_rules) {
             gameFile.writeText(
                 """{"version":1,"board":[${List(8) { "\"........\"" }.joinToString(",")}],"offer":[["X"]],"score":3}""",
@@ -289,9 +282,9 @@ class StoredGameTest {
         }
     }
 
-    // REQ-0027: reading fails.
+    // Reading fails.
     @Test
-    fun aSavedGameThatCannotBeOpenedGivesAMessageAndANewGame() {
+    fun `REQ-0027_aSavedGameThatCannotBeOpenedGivesAMessageAndANewGame`() {
         assertMessage(R.string.saved_game_not_read) { gameFile.mkdirs() }
     }
 }

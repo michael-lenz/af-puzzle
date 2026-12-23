@@ -38,9 +38,8 @@ class GameScreenTest {
         rule.runOnUiThread { rule.activity.setContent { GameScreen(game.value) { _, _ -> } } }
     }
 
-    // REQ-0007, REQ-0020
     @Test
-    fun theAppOpensWithAnEmptyBoardAnOfferAndTheScoreZero() {
+    fun `REQ-0007_REQ-0020_theAppOpensWithAnEmptyBoardAnOfferAndTheScoreZero`() {
         val config = GameConfig.load()
         val game = opened
         assertEquals(config.boardSize, game.board.size)
@@ -50,18 +49,17 @@ class GameScreenTest {
         rule.assertShows(game)
     }
 
-    // REQ-0020: the game is kept, and so shown, when the activity is made anew.
+    // The game is kept, and so shown, when the activity is made anew.
     @Test
-    fun theGameStaysWhenTheActivityIsRecreated() {
+    fun `REQ-0020_theGameStaysWhenTheActivityIsRecreated`() {
         val before = opened
         rule.activityRule.scenario.recreate()
         assertTrue(before === opened)
         rule.assertShows(before)
     }
 
-    // REQ-0007, REQ-0020
     @Test
-    fun aGameInProgressIsShownWithItsCellsItsRemainingPiecesAndItsScore() {
+    fun `REQ-0007_REQ-0020_aGameInProgressIsShownWithItsCellsItsRemainingPiecesAndItsScore`() {
         val random = Random(1)
         val new = Game.new(GameConfig.load(), random)
         val moved = new.place(1, firstPlace(new, 1), random)
@@ -76,9 +74,9 @@ class GameScreenTest {
         rule.assertShows(moved)
     }
 
-    // REQ-0007: the size of the offer and of the board are the configuration's.
+    // The size of the offer and of the board are the configuration's.
     @Test
-    fun anotherConfigurationShowsAnotherBoardAndOffer() {
+    fun `REQ-0007_anotherConfigurationShowsAnotherBoardAndOffer`() {
         val config = GameConfig.parse(
             """{"boardSize": 8, "offerSize": 5, "pointsPerCell": 1, "lineBonus": 10,
                "pieces": [{"rows": ["XXXXXXXX"], "weight": 1}, {"rows": ["X.", "XX"], "weight": 1}]}""",
@@ -88,10 +86,10 @@ class GameScreenTest {
         rule.assertShows(game)
     }
 
-    // REQ-0007, REQ-0020: on a wide screen too the board keeps its room, with the offer below it.
+    // On a wide screen too the board keeps its room, with the offer below it.
     @Test
     @Config(qualifiers = "w800dp-h360dp-land")
-    fun aWideScreenShowsTheBoardTheOfferAndTheScore() {
+    fun `REQ-0007_REQ-0020_aWideScreenShowsTheBoardTheOfferAndTheScore`() {
         rule.assertShows(opened)
         val board = rule.onNodeWithTag("board").fetchSemanticsNode().boundsInRoot
         val screen = rule.onRoot().fetchSemanticsNode().boundsInRoot
@@ -99,9 +97,8 @@ class GameScreenTest {
         assertEquals(board.width, board.height, 1f)
     }
 
-    // REQ-0006
     @Test
-    fun aTapADoubleTapAndALongPressLeaveAPieceAsItIs() {
+    fun `REQ-0006_aTapADoubleTapAndALongPressLeaveAPieceAsItIs`() {
         val game = opened
         game.offer.indices.forEach { index ->
             val piece = rule.onNodeWithTag("offer-$index")
@@ -116,9 +113,8 @@ class GameScreenTest {
         rule.onAllNodes(hasClickAction()).assertCountEquals(0)
     }
 
-    // REQ-0023
     @Test
-    fun anHourChangesNothing() {
+    fun `REQ-0023_anHourChangesNothing`() {
         val game = opened
         rule.assertShows(game)
         rule.mainClock.advanceTimeBy(Duration.ofHours(1).toMillis())

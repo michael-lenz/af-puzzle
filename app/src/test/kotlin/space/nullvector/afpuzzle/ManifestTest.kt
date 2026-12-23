@@ -7,9 +7,9 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class ManifestTest {
-    // REQ-0031, as ADR-0010 amends it: from API level 29, and installable on every later one.
+    // From API level 29 (ADR-0010), and installable on every later one.
     @Test
-    fun theLowestApiLevelIs29AndNoHighestOneIsSet() {
+    fun `REQ-0031_theLowestApiLevelIs29AndNoHighestOneIsSet`() {
         val manifest = File(checkNotNull(System.getProperty("mergedManifest")))
         val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifest)
             .getElementsByTagName("uses-sdk")

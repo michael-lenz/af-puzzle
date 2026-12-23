@@ -42,17 +42,15 @@ class DependenciesTest {
         return elsewhere + inBlocks
     }
 
-    // REQ-0030
     @Test
-    fun thePackageHoldsNoLibraryOutsideTheList() {
+    fun `REQ-0030_thePackageHoldsNoLibraryOutsideTheList`() {
         val shipped = checkNotNull(System.getProperty("shippedLibraries")).split(',')
         assertTrue("the classpath was not read", shipped.any { it.startsWith("androidx.compose.foundation:") })
         assertEquals(emptyList<String>(), shipped.filter(::libraryOutsideTheList))
     }
 
-    // REQ-0030
     @Test
-    fun theBuildNamesNoRepositoryOutsideTheList() {
+    fun `REQ-0030_theBuildNamesNoRepositoryOutsideTheList`() {
         val root = File(checkNotNull(System.getProperty("projectDirectory")))
         val buildFiles = root.walk()
             .onEnter { it.name != "build" && it.name != ".gradle" }
@@ -65,9 +63,9 @@ class DependenciesTest {
         assertEquals(emptyList<String>(), outside)
     }
 
-    // REQ-0030: the two tests above do fail for what is outside the lists.
+    // The two tests above do fail for what is outside the lists.
     @Test
-    fun aLibraryAndARepositoryOutsideTheListsAreFound() {
+    fun `REQ-0030_aLibraryAndARepositoryOutsideTheListsAreFound`() {
         assertTrue(libraryOutsideTheList("com.google.android.gms:play-services-ads:23.0.0"))
         assertTrue(libraryOutsideTheList("vendored.jar"))
         listOf(

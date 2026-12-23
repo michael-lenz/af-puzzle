@@ -20,9 +20,8 @@ class OpenAtEveryApiLevelTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    // REQ-0031, REQ-0011, REQ-0020
     @Test
-    fun theAppOpensPlacesAPieceAndShowsTheScore() {
+    fun `REQ-0031_REQ-0011_REQ-0020_theAppOpensPlacesAPieceAndShowsTheScore`() {
         assertTrue(Build.VERSION.SDK_INT in 29..36)
         val game = openedGame(rule.activity)
         rule.waitForIdle()

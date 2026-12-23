@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 class BoardAndPieceTest {
     @Test
-    fun `REQ-0001 the board is a square of the configured size`() {
+    fun `REQ-0001_the board is a square of the configured size`() {
         for (size in 8..10) {
             val board = Game.new(config(boardSize = size), Random(1)).board
             assertEquals(size, board.size)
@@ -21,7 +21,7 @@ class BoardAndPieceTest {
     }
 
     @Test
-    fun `REQ-0002 REQ-0003 every cell of a new game's board is empty, and a placed one is occupied`() {
+    fun `REQ-0002_REQ-0003_every cell of a new game's board is empty, and a placed one is occupied`() {
         val game = Game.new(config(), Random(1))
         assertTrue(game.board.cells().none { game.board.isOccupied(it) })
         assertEquals(100, game.board.cells().count())
@@ -30,7 +30,7 @@ class BoardAndPieceTest {
     }
 
     @Test
-    fun `REQ-0004 a piece is 1 to 9 cells joined by their edges`() {
+    fun `REQ-0004_a piece is 1 to 9 cells joined by their edges`() {
         assertEquals(setOf(Cell(0, 0)), single.cells)
         assertEquals(9, Piece.of("XXX", "XXX", "XXX").cells.size)
         assertThrows(IllegalArgumentException::class.java) { Piece.of(".") }
@@ -40,7 +40,7 @@ class BoardAndPieceTest {
     }
 
     @Test
-    fun `REQ-0004 a shape is the same piece wherever it was drawn`() {
+    fun `REQ-0004_a shape is the same piece wherever it was drawn`() {
         assertEquals(pair, Piece.of("..", "XX"))
         assertEquals(pair.hashCode(), Piece.of(".XX").hashCode())
     }
