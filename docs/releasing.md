@@ -104,6 +104,7 @@ How-to guide.
 Part of [Releasing a milestone](#doc-5bb89bee).
 
 The tag `v<version>` marks the released commit in the public repository, and the milestone is marked reached.
+A person takes these steps, not an agent (ADR-0011).
 
 1. Put the tag on the checked commit and push it:
 
@@ -144,6 +145,7 @@ Part of [Releasing a milestone](#doc-5bb89bee).
 The app is published on F-Droid from `1.0` on, and nowhere else.
 F-Droid builds the package from the tag and signs it with a key of its own.
 The project keeps no signing key, and no file of the repository names a signing configuration for the release build.
+A person takes these steps, not an agent (ADR-0011).
 
 1. Before the first request, read in F-Droid's documentation, at <https://f-droid.org/docs/>, that it builds from a tag, signs with its own key and reads `fastlane/metadata/`.
    Expect all three to be stated; where one is not, make no request and have the decision ADR-0011 revised.
