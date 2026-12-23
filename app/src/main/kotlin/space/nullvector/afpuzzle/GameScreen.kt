@@ -60,6 +60,15 @@ private const val SLOT_CELLS = 5
 
 private val SLOT_GAP = 8.dp
 
+/** The space around a square of a piece within its cell. */
+private val CELL_GAP = 1.dp
+
+/**
+ * The part of a cell left free on each side of a square of the dragged piece, so that the preview
+ * beneath it shows around it, also where the piece lies exactly on its target.
+ */
+private const val DRAGGED_GAP_SHARE = 0.2f
+
 /** The largest part of the screen's height the offer takes. */
 private const val OFFER_SHARE = 0.2f
 
@@ -147,7 +156,7 @@ private fun BoardGrid(
                         Modifier
                             .weight(1f)
                             .aspectRatio(1f)
-                            .padding(1.dp)
+                            .padding(CELL_GAP)
                             .background(color)
                             .testTag("board-$row-$column")
                             .semantics { stateDescription = state },
@@ -229,22 +238,28 @@ private fun OfferSlot(
     }
 }
 
-/** The piece under the finger, drawn with cells of the size of the board's. */
+/** The piece under the finger, its cells those of the board in size, its squares smaller. */
 @Composable
 private fun DraggedPiece(drag: DragState) {
     val dragged = drag.dragged ?: return
     val cellSide = with(LocalDensity.current) { drag.boardCell.toDp() }
-    PieceShape(dragged.piece, cellSide, "dragged", Modifier.offset { drag.corner().round() })
+    PieceShape(
+        dragged.piece,
+        cellSide,
+        "dragged",
+        Modifier.offset { drag.corner().round() },
+        gap = cellSide * DRAGGED_GAP_SHARE,
+    )
 }
 
 @Composable
-private fun PieceShape(piece: Piece, cellSide: Dp, tag: String, modifier: Modifier) {
+private fun PieceShape(piece: Piece, cellSide: Dp, tag: String, modifier: Modifier, gap: Dp = CELL_GAP) {
     Column(modifier.testTag(tag)) {
         for (row in 0 until piece.height) {
             Row {
                 for (column in 0 until piece.width) {
                     if (Cell(row, column) in piece.cells) {
-                        Box(Modifier.size(cellSide).padding(1.dp).background(OCCUPIED_CELL).testTag("$tag-$row-$column"))
+                        Box(Modifier.size(cellSide).padding(gap).background(OCCUPIED_CELL).testTag("$tag-$row-$column"))
                     } else {
                         Box(Modifier.size(cellSide))
                     }
