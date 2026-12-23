@@ -4,4 +4,6 @@
     <string name="score">Score: %1$d</string>
     <string name="cell_empty">Empty</string>
     <string name="cell_occupied">Occupied</string>
+    <string name="cell_preview_valid">Piece fits here</string>
+    <string name="cell_preview_invalid">Piece does not fit here</string>
 </resources>
