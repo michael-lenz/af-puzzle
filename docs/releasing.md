@@ -101,7 +101,7 @@ Then repeat these steps with the new commit.
 
 How-to guide.
 
-Part of [Releasing a milestone](#doc-5bb89bee).
+Part of [Releasing a milestone](#doc-5bb89bee); read first: [Check the commit](#doc-86bfd14c).
 
 The tag `v<version>` marks the released commit in the public repository, and the milestone is marked reached.
 
@@ -126,12 +126,21 @@ The tag `v<version>` marks the released commit in the public repository, and the
    pmtk-schedule reach <milestone>
    ```
 
-   Expect `pmtk-schedule show <milestone>` to give the status `reached`.
+   Expect a line that starts with `Sent` at the end of the output, and `pmtk-schedule show <milestone>` to give the status `reached`.
 
 Where the push fails, the tag stands in your clone alone: remove the cause the message names and push again, or delete the tag with `git tag -d v<version>`.
-Never move a tag that was pushed: release a mended commit under a higher version and the next `versionCode`.
+Where `pmtk-schedule reach` refuses the milestone, nothing is written: do what its message names and run the command again.
+Where it prints `marked reached` and no line that starts with `Sent`, the milestone is marked in your clone alone: remove the cause the message names and run `pmtk sync`, which sends it.
+A notice that no requirements baseline exists is no failure.
 
 `alpha` and `beta` are then released, as source and tag alone; whoever wants to play one builds the debug package from the tag.
+
+### A tag that was pushed
+
+Binding.
+
+Never move a tag that was pushed (ADR-0011).
+Release a mended commit under a higher version and the next `versionCode`.
 
 ## Publish on F-Droid
 
