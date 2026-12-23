@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T17:12:08Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0025_docs-releasing-md-does
+old: 0000000000000000000000000000000000000000
+new: ac465f407cc94153a38b91dd882fc08907daec2e
+handle: af-editor-i2
+job: editor-i2-20261223T170720Z-2c35
