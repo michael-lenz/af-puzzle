@@ -82,17 +82,17 @@ class PreviewPixelsTest {
         }
     }
 
-    // REQ-0015: the piece lying on a valid target leaves its preview to be seen.
+    // The piece lying on a valid target leaves its preview to be seen.
     @Test
-    fun thePreviewOfAValidTargetShowsAroundTheDraggedPiece() {
+    fun `REQ-0015_thePreviewOfAValidTargetShowsAroundTheDraggedPiece`() {
         val game = show()()
         rule.drag(game, 0, Cell(2, 3))
         assertSeen(game.offer[0].cellsAt(Cell(2, 3)), preview = lightBlue, other = red)
     }
 
-    // REQ-0015: and on an invalid one, here on occupied cells.
+    // And on an invalid one, here on occupied cells.
     @Test
-    fun thePreviewOfAnInvalidTargetShowsAroundTheDraggedPiece() {
+    fun `REQ-0015_thePreviewOfAnInvalidTargetShowsAroundTheDraggedPiece`() {
         val current = show()
         rule.drag(current(), 0, Cell(3, 3))
         rule.release()

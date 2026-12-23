@@ -27,16 +27,14 @@ class GameStoreTest {
         stream.close()
     }
 
-    // REQ-0026, REQ-0022
     @Test
-    fun aMissingFileMeansThatNothingIsStored() {
+    fun `REQ-0026_REQ-0022_aMissingFileMeansThatNothingIsStored`() {
         assertEquals(Stored.Absent, store.readGame(config))
         assertEquals(Stored.Absent, store.readHighScore())
     }
 
-    // REQ-0026
     @Test
-    fun anInterruptedWriteLeavesTheSavedGame() {
+    fun `REQ-0026_anInterruptedWriteLeavesTheSavedGame`() {
         val game = Game.new(config, Random(1))
         store.writeGame(game)
         interruptAWrite("game.json")
@@ -45,9 +43,8 @@ class GameStoreTest {
         assertEquals(game.offer, read.offer)
     }
 
-    // REQ-0021
     @Test
-    fun anInterruptedWriteLeavesTheHighScore() {
+    fun `REQ-0021_anInterruptedWriteLeavesTheHighScore`() {
         store.endGame(17)
         interruptAWrite("high-score.json")
         assertEquals(Stored.Read(17L), store.readHighScore())

@@ -24,9 +24,8 @@ class SavedFilesTest {
     private fun problem(text: String): SaveProblem =
         assertThrows(InvalidSaveException::class.java) { SavedGame.decode(text, config) }.problem
 
-    // REQ-0026
     @Test
-    fun aGameReadFromItsTextHasTheSameBoardOfferAndScore() {
+    fun `REQ-0026_aGameReadFromItsTextHasTheSameBoardOfferAndScore`() {
         val random = Random(1)
         var game = Game.new(config, random)
         repeat(4) {
@@ -40,16 +39,15 @@ class SavedFilesTest {
         }
     }
 
-    // REQ-0026: a piece is held by its shape, so that it stays when the catalogue changes (ADR-0006, point 2).
+    // A piece is held by its shape, so that it stays when the catalogue changes (ADR-0006, point 2).
     @Test
-    fun aPieceThatIsNotInTheCatalogueIsRead() {
+    fun `REQ-0026_aPieceThatIsNotInTheCatalogueIsRead`() {
         val read = SavedGame.decode(text(offer = listOf(listOf("XXX", ".X."))), config)
         assertEquals(listOf(Piece.of("XXX", ".X.")), read.offer)
     }
 
-    // REQ-0027
     @Test
-    fun damagedTextIsToldApart() {
+    fun `REQ-0027_damagedTextIsToldApart`() {
         listOf(
             "",
             "not JSON",
@@ -67,16 +65,15 @@ class SavedFilesTest {
         ).forEach { assertEquals(it, SaveProblem.DAMAGED, problem(it)) }
     }
 
-    // REQ-0027
     @Test
-    fun anotherVersionIsToldApart() {
+    fun `REQ-0027_anotherVersionIsToldApart`() {
         assertEquals(SaveProblem.OTHER_VERSION, problem(text(version = "2")))
         assertEquals(SaveProblem.OTHER_VERSION, problem("""{"version":0}"""))
     }
 
-    // REQ-0027: content that breaks a rule of the game, a board of another size included.
+    // Content that breaks a rule of the game, a board of another size included.
     @Test
-    fun contentThatBreaksARuleOfTheGameIsToldApart() {
+    fun `REQ-0027_contentThatBreaksARuleOfTheGameIsToldApart`() {
         listOf(
             text(board = List(8) { "........" }),
             text(board = List(10) { "........" }),
@@ -93,15 +90,13 @@ class SavedFilesTest {
         ).forEach { assertEquals(it, SaveProblem.BREAKS_RULES, problem(it)) }
     }
 
-    // REQ-0021
     @Test
-    fun theHighScoreIsReadFromItsText() {
+    fun `REQ-0021_theHighScoreIsReadFromItsText`() {
         assertEquals(12345678901L, SavedHighScore.decode(SavedHighScore.encode(12345678901L)))
     }
 
-    // REQ-0022
     @Test
-    fun aHighScoreTextThatCannotBeReadIsRefused() {
+    fun `REQ-0022_aHighScoreTextThatCannotBeReadIsRefused`() {
         fun problem(text: String) =
             assertThrows(InvalidSaveException::class.java) { SavedHighScore.decode(text) }.problem
 

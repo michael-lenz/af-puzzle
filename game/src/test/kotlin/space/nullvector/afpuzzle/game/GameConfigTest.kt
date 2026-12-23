@@ -29,7 +29,7 @@ class GameConfigTest {
 
     /** ADR-0005, point 5: this test fails the project's check on an invalid file. */
     @Test
-    fun `REQ-0028 REQ-0001 REQ-0007 REQ-0018 REQ-0019 the project's file holds the defaults`() {
+    fun `REQ-0028_REQ-0001_REQ-0007_REQ-0018_REQ-0019_the project's file holds the defaults`() {
         val config = GameConfig.load()
         assertEquals(10, config.boardSize)
         assertEquals(3, config.offerSize)
@@ -38,7 +38,7 @@ class GameConfigTest {
     }
 
     @Test
-    fun `REQ-0005 REQ-0008 the project's catalogue is exactly the 19 pieces, with equal weights`() {
+    fun `REQ-0005_REQ-0008_the project's catalogue is exactly the 19 pieces, with equal weights`() {
         val expected = buildList {
             add(Piece.of("X"))
             for (length in 2..5) {
@@ -64,7 +64,7 @@ class GameConfigTest {
     }
 
     @Test
-    fun `REQ-0028 changed values change the game, on boards of 8, 9 and 10`() {
+    fun `REQ-0028_changed values change the game, on boards of 8, 9 and 10`() {
         for (size in 8..10) {
             val config = GameConfig.parse(
                 json(
@@ -89,39 +89,39 @@ class GameConfigTest {
     }
 
     @Test
-    fun `REQ-0028 the bounds themselves are valid`() {
+    fun `REQ-0028_the bounds themselves are valid`() {
         GameConfig.parse(json(boardSize = "8", offerSize = "1", pointsPerCell = "0", lineBonus = "0"))
         GameConfig.parse(json(boardSize = "10", offerSize = "5"))
         GameConfig.parse(json(pieces = "[${rows("XXX", "XXX", "XXX")}, ${rows("X", weight = "0")}]"))
     }
 
     @Test
-    fun `REQ-0028 a board size outside 8 to 10 is refused`() {
+    fun `REQ-0028_a board size outside 8 to 10 is refused`() {
         assertBroken("boardSize", "from 8 to 10", json(boardSize = "7"))
         assertBroken("boardSize", "from 8 to 10", json(boardSize = "11"))
     }
 
     @Test
-    fun `REQ-0028 an offer size outside 1 to 5 is refused`() {
+    fun `REQ-0028_an offer size outside 1 to 5 is refused`() {
         assertBroken("offerSize", "from 1 to 5", json(offerSize = "0"))
         assertBroken("offerSize", "from 1 to 5", json(offerSize = "6"))
     }
 
     @Test
-    fun `REQ-0028 negative points are refused`() {
+    fun `REQ-0028_negative points are refused`() {
         assertBroken("pointsPerCell", "at least 0", json(pointsPerCell = "-1"))
         assertBroken("lineBonus", "at least 0", json(lineBonus = "-1"))
     }
 
     @Test
-    fun `REQ-0028 a value that is no whole number is refused`() {
+    fun `REQ-0028_a value that is no whole number is refused`() {
         for (value in listOf("1.5", "\"10\"", "true", "null", "[10]", "99999999999")) {
             assertBroken("boardSize", "whole number", json(boardSize = value))
         }
     }
 
     @Test
-    fun `REQ-0028 a missing key and an unknown key are refused`() {
+    fun `REQ-0028_a missing key and an unknown key are refused`() {
         for (key in listOf("boardSize", "offerSize", "pointsPerCell", "lineBonus", "pieces")) {
             assertBroken(key, "required", json().replace("\"$key\"", "\"${key}X\""))
         }
@@ -132,13 +132,13 @@ class GameConfigTest {
     }
 
     @Test
-    fun `REQ-0028 text that is no JSON object is refused`() {
+    fun `REQ-0028_text that is no JSON object is refused`() {
         assertBroken("game-config.json", "JSON object", "{ \"boardSize\": ")
         assertBroken("game-config.json", "JSON object", "[]")
     }
 
     @Test
-    fun `REQ-0028 REQ-0004 a catalogue that breaks a rule is refused`() {
+    fun `REQ-0028_REQ-0004_a catalogue that breaks a rule is refused`() {
         assertBroken("pieces", "at least one piece", json(pieces = "[]"))
         assertBroken("pieces", "list", json(pieces = "{}"))
         assertBroken("pieces[0]", "object", json(pieces = "[1]"))
@@ -160,14 +160,14 @@ class GameConfigTest {
     }
 
     @Test
-    fun `REQ-0028 REQ-0008 weights are at least 0 and not all 0`() {
+    fun `REQ-0028_REQ-0008_weights are at least 0 and not all 0`() {
         assertBroken("pieces[0].weight", "at least 0", json(pieces = "[${rows("X", weight = "-1")}]"))
         assertBroken("pieces[0].weight", "whole number", json(pieces = "[${rows("X", weight = "0.5")}]"))
         assertBroken("pieces", "above 0", json(pieces = "[${rows("X", weight = "0")}]"))
     }
 
     @Test
-    fun `REQ-0028 the example of the documentation is a valid configuration`() {
+    fun `REQ-0028_the example of the documentation is a valid configuration`() {
         val documentation = File(System.getProperty("configurationDocumentation")).readText()
         val example = documentation.substringAfter("```json\n").substringBefore("```")
         assertEquals(2, GameConfig.parse(example).pieces.size)
