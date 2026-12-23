@@ -9,7 +9,6 @@ Part of [The documents of af-puzzle](README.md#doc-ac84ad2f).
 The app opens on one screen that shows the current game: from the top, the current score and the high score, the board and the offer (REQ-0007, REQ-0020, REQ-0022).
 The high score stands beside the score, and below it where the screen is too narrow for both in one row.
 The player places a piece by dragging it from the offer onto the board and releasing it, the pieces in any order (REQ-0009, REQ-0011).
-The app stores the game in progress after every placement and the high score at the end of a game, so that both are there after the app was closed (REQ-0021, REQ-0026, ADR-0006).
 
 | Part | What it shows |
 |---|---|
@@ -32,7 +31,7 @@ Its target is where its cells lie nearest on the board's grid, and the board pre
 For example, a piece of two cells side by side, dragged so that one cell lies beyond the right edge of the board, shows a red frame around its other square.
 The screen has no control that rotates or mirrors a piece (REQ-0006) and nothing that runs against time (REQ-0023).
 Opening the app continues the game in progress, and starts a new one where there is none (REQ-0026, ADR-0009).
-Until the saved game has been read, the screen shows no score, board or offer.
+Until the [saved game](storage.md#doc-733f9613) has been read, the screen shows no score, board or offer.
 
 At the end of a game and for a saved game that cannot be read, a card lies over the screen, and nothing behind it can be touched:
 
