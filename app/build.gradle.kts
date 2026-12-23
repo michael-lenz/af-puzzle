@@ -1,4 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
+import org.w3c.dom.Element
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
@@ -28,6 +30,13 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // The acceptance tests are compiled with the unit tests (ADR-0015, point 8).
+    sourceSets {
+        getByName("test") {
+            kotlin.directories.add("../acceptance/kotlin")
+        }
     }
 
     testOptions {
@@ -75,6 +84,7 @@ androidComponents {
             inputs.file(manifest)
             inputs.property("libraries", libraries)
             inputs.files(buildFiles)
+            inputs.files(rootProject.fileTree("acceptance/kotlin"))
             jvmArgumentProviders.add(
                 CommandLineArgumentProvider {
                     listOf(
@@ -84,6 +94,72 @@ androidComponents {
                     )
                 },
             )
+        }
+    }
+}
+
+// The project's check compiles the acceptance tests and runs none of them (ADR-0015, point 1).
+tasks.withType<Test>().matching { it.name.endsWith("UnitTest") }.configureEach {
+    exclude("acceptance/**")
+}
+
+// gradle testAcceptance: a run with the project's configuration, of the package acceptance.delivered,
+// and one for each acceptance/configurations/<name>.json, which stands in the place of
+// game-config.json, of the package acceptance.<name> (ADR-0015, points 11 and 12).
+val acceptanceConfigurations = rootProject.layout.projectDirectory.dir("acceptance/configurations")
+val configurationNames = acceptanceConfigurations.asFile.listFiles().orEmpty()
+    .filter { it.extension == "json" }
+    .map { it.nameWithoutExtension }
+    .sorted()
+require("delivered" !in configurationNames) { "acceptance/configurations/delivered.json: the name is taken" }
+val acceptanceRuns = listOf("delivered") + configurationNames
+val acceptanceResults = layout.buildDirectory.dir("test-results/testAcceptance")
+
+val acceptanceTasks = acceptanceRuns.map { run ->
+    val configuration = if (run in configurationNames) {
+        tasks.register<Sync>("acceptanceConfiguration_$run") {
+            from(acceptanceConfigurations.file("$run.json")) { rename { "game-config.json" } }
+            into(layout.buildDirectory.dir("acceptance-configurations/$run"))
+        }
+    } else {
+        null
+    }
+    tasks.register<Test>("testAcceptance_$run") {
+        // Run as the unit tests of the debug package are.
+        val unitTests = tasks.getByName<Test>("testDebugUnitTest")
+        testClassesDirs = unitTests.testClassesDirs
+        // The first file of a name on the classpath is the one read.
+        classpath = if (configuration == null) unitTests.classpath else files(configuration) + unitTests.classpath
+        javaLauncher = unitTests.javaLauncher
+        jvmArgs = unitTests.jvmArgs
+        systemProperties(unitTests.systemProperties)
+        include("acceptance/$run/**")
+        // Every run finishes; testAcceptance fails for them all.
+        ignoreFailures = true
+        doNotTrackState("The acceptance tests run anew at each call.")
+        reports.junitXml.outputLocation = acceptanceResults.map { it.dir(run) }
+        reports.html.outputLocation = layout.buildDirectory.dir("reports/tests/testAcceptance/$run")
+    }
+}
+
+tasks.register("testAcceptance") {
+    group = "verification"
+    description = "Runs the acceptance tests under acceptance/."
+    dependsOn(acceptanceTasks)
+    val runs = acceptanceRuns
+    val results = acceptanceResults
+    doLast {
+        val parser = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        val failed = runs.flatMap { run ->
+            results.get().dir(run).asFile.listFiles().orEmpty().filter { it.extension == "xml" }.flatMap { report ->
+                val cases = parser.parse(report).getElementsByTagName("testcase")
+                (0 until cases.length).map { cases.item(it) as Element }
+                    .filter { it.getElementsByTagName("failure").length > 0 }
+                    .map { "${it.getAttribute("classname")}.${it.getAttribute("name")}" }
+            }
+        }
+        if (failed.isNotEmpty()) {
+            throw GradleException("Failed acceptance tests:\n" + failed.sorted().joinToString("\n"))
         }
     }
 }
