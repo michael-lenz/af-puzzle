@@ -1,0 +1,72 @@
+# Build the app from source and install it
+
+<a id="doc-9ac46d72"></a>
+
+How-to guide.
+
+Part of [The documents of af-puzzle](README.md#doc-ac84ad2f).
+
+These steps build the debug package of AF Puzzle from the source and install it on an Android device.
+
+You need Git, a network connection and these tools; the build is tried with the versions named here, on Linux:
+
+- JDK 21.
+- Gradle 9.4.1, on the `PATH` as `gradle`: the repository holds no Gradle wrapper, so there is no `./gradlew`.
+- The command line tools of the Android SDK, with `sdkmanager` on the `PATH`, and the environment variable `ANDROID_HOME` set to the directory of the SDK.
+
+To install the package, you also need a device with Android 10 or later, with USB debugging turned on and connected to the computer.
+
+The project's checks run the command of step 4 automatically.
+They do not run the other commands, which need a network connection or a device.
+
+1. Install the packages of the Android SDK that the build names, and accept their licences when asked:
+
+   ```
+   sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+   ```
+
+   Expect `sdkmanager --list_installed` to list all three.
+2. Clone the repository and change into it:
+
+   ```
+   git clone https://github.com/michael-lenz/af-puzzle.git
+   cd af-puzzle
+   ```
+
+   Expect `ls` to show `settings.gradle.kts`.
+3. To build a released version instead of the newest source, check out its tag, where `<version>` is the version of the release:
+
+   ```
+   git checkout v<version>
+   ```
+
+   Expect a line that starts with `HEAD is now at`.
+   Where Git answers that the `pathspec` did not match, no such version is released; `git tag` lists those that are.
+4. Build the debug package:
+
+   ```
+   gradle assembleDebug
+   ```
+
+   Expect `BUILD SUCCESSFUL` at the end of the output, and the package in `app/build/outputs/apk/debug/app-debug.apk`.
+5. Install the package on the connected device:
+
+   ```
+   "$ANDROID_HOME/platform-tools/adb" install -r app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+   Expect `Success`, and the app `AF Puzzle` among the apps of the device.
+   Opened, it shows [the game screen](screen.md#doc-5559c320).
+
+A failed build ends with `BUILD FAILED`, and the text below `What went wrong` names the cause.
+Remove the cause and repeat step 4:
+
+- `SDK location not found`: set `ANDROID_HOME` to the directory of the Android SDK.
+- A dependency that could not be resolved or downloaded: check the network connection.
+
+A failed installation names its cause too:
+
+- `no devices/emulators found`: connect the device, turn on USB debugging and confirm the question the device asks. Then repeat step 5.
+- `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the device holds the app signed with another key, such as a debug package built on another computer. Uninstall that app, which deletes its saved game and its high score, and repeat step 5.
+
+To test a change to the source, run [the project's check](onboarding.md#doc-32f2b0c0).
