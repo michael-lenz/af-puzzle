@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T14:40:20Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0022_status-bars-icons-are
+old: 0000000000000000000000000000000000000000
+new: 96b7b4eaf319961dcd20b80273b072e1f4dce2cf
+handle: af-builder-i2
+job: builder-i2-20261223T143424Z-6c74
