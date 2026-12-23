@@ -158,12 +158,21 @@ Reference.
 
 Part of [Joining af-puzzle](#doc-97a53e3f).
 
-A change goes on a branch and carries its tests and the documentation it makes untrue, as the rules for every project say.
-A test names the requirement it shows in its method name alone, by its id, at the start of the name, joined to the rest by `_` (ADR-0015).
-Several ids stand one after the other, each followed by `_`.
-An id in a comment beside the test does not count: `pmtk-req trace` reads none (pmtk.ADR-0267).
+[What a change carries](#what-a-change-carries) states what a finished change holds beside its code.
+An id in a comment beside a test names no requirement, since `pmtk-req trace` reads none there (pmtk.ADR-0267).
 For example, the test `REQ-0001_the board is a square of the configured size` in `game/src/test/kotlin/space/nullvector/afpuzzle/game/BoardAndPieceTest.kt` shows REQ-0001.
-A branch that changes `agent.Dockerfile` says in its branch note that no job built the image.
+
+### What a change carries
+
+Binding.
+
+- Put a change on a branch, as the rules for every project say.
+- Put the tests of the change on that branch.
+- Update on that branch the documentation that the change makes untrue.
+- Name each requirement a test shows by its id, in the method name of the test alone (ADR-0015).
+- Put the id at the start of the name, joined to the rest by `_`.
+- Where a test shows several requirements, put their ids one after the other, each followed by `_`.
+- Where a branch changes `agent.Dockerfile`, say in its branch note that no job built the image.
 
 ## Acceptance tests
 
