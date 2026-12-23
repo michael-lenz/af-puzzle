@@ -13,6 +13,7 @@ A requirement or a decision named in an entry is what the entry rests on, and co
 
 | Term | Meaning |
 |---|---|
+| acceptance test | a test under `acceptance/` that meets the app by its screen alone and runs apart from the project's check (ADR-0015): [Acceptance tests](onboarding.md#doc-cd249376) |
 | AF Puzzle | the app this project makes, a block puzzle (ADR-0003); af-puzzle is the project and its repository |
 | agent | an AI model that autofac runs to work on the project |
 | autofac | the software that runs the agents which work on this project, while a person decides |
