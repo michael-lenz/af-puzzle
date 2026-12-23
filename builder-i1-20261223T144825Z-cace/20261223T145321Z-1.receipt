@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-23T14:53:21Z
+repository: af-puzzle
+ref: refs/heads/TASK-0004_place-pieces-dragging-them
+old: e4fb343440e9724ff36cb6466005272761cb82bc
+new: acc4c6e740a22264c531c286fd0c0e6d7ec1c253
+handle: af-builder-i1
+job: builder-i1-20261223T144825Z-cace
