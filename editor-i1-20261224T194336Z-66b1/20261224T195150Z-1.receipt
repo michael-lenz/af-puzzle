@@ -1,0 +1,8 @@
+receipt: 1
+time: 2026-12-24T19:51:50Z
+repository: af-puzzle
+ref: refs/heads/ISSUE-0048_no-document-says-how
+old: 0000000000000000000000000000000000000000
+new: 22c43639bd51c143b777d05737071ce4da0fb2d9
+handle: af-editor-i1
+job: editor-i1-20261224T194336Z-66b1
