@@ -55,4 +55,8 @@ At the end of a game and for a saved game that cannot be read, a card lies over 
 
 For example, a saved game of a board of 8 × 8 cells, opened by a build whose board has 10 × 10, does not fit the rules of this version.
 
-The texts of the screen are string resources in `app/src/main/res/values/strings.xml`, so that they can be translated without a change to the code (REQ-0029).
+The texts of the screen are string resources in `app/src/main/res/values/strings.xml`, so that they can be translated without a change to the code (REQ-0029): [Add a language to the app](translating.md#doc-6e16e383).
+The app is delivered in English (REQ-0029).
+The debug package holds two more languages, which the build makes up from the English texts to test the translation: in `en-XA` each text stands in square brackets, and in `ar-XB` it runs from right to left.
+For example, in `en-XA` the score begins with `[Šçöŕé:`.
+A device offers both among its languages once its developer options are turned on ([Test your app with pseudolocales](https://developer.android.com/guide/topics/resources/pseudolocales)).
