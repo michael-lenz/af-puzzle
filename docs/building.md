@@ -14,10 +14,10 @@ You need Git, a network connection and these tools; the build is tried with the 
 - Gradle 9.4.1, on the `PATH` as `gradle`, since the repository holds [no Gradle wrapper](onboarding.md#doc-ca8e9117).
 - The command line tools of the Android SDK, with `sdkmanager` on the `PATH`, and the environment variable `ANDROID_HOME` set to the directory of the SDK.
 
-To install the package, you also need a device with Android 10 or later, with USB debugging turned on and connected to the computer.
+To install the package, you also need a device with Android 10 or later (REQ-0031), with USB debugging turned on and connected to the computer.
 
-The project's checks run the command of step 4 automatically.
-They do not run the other commands, which need a network connection or a device.
+The project's check runs the command of step 4 automatically.
+It does not run the other commands, which need a network connection or a device.
 
 1. Install the packages of the Android SDK that the build names:
 
@@ -27,6 +27,11 @@ They do not run the other commands, which need a network connection or a device.
 
    Accept each licence the command asks about.
    Expect `sdkmanager --list_installed` to list all three.
+   Where a package is missing from that list, the output of the first command names the cause:
+
+   - `license is not accepted`: repeat the step, and answer `y` to each licence.
+   - `Failed to find package`: check the network connection. Then repeat the step.
+   - `Failed to read or create install properties file`: your user may not write to the directory of the SDK. Give your user the right to write there. Then repeat the step.
 2. Clone the repository:
 
    ```
@@ -40,6 +45,10 @@ They do not run the other commands, which need a network connection or a device.
    ```
 
    Expect `ls` to show `settings.gradle.kts`.
+   Where `git clone` fails, a line that starts with `fatal:` names the cause:
+
+   - `Could not resolve host`: check the network connection. Then repeat the step.
+   - `destination path 'af-puzzle' already exists and is not an empty directory`: change into another directory. Then repeat the step.
 3. To build a released version instead of the newest source, check out [its tag](releasing.md#doc-e58860be), where `<version>` is the version of the release:
 
    ```
