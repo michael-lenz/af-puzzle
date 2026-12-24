@@ -41,5 +41,6 @@ This file offers one piece a round on a board of 8 × 8 cells, a single cell thr
 ```
 
 A test of the module `game` reads the file and fails, naming the key and the rule broken, when the file is not valid.
-The project's check, `gradle assembleDebug testDebugUnitTest lintDebug`, runs that test.
-`gradle assembleDebug` alone does not check the file.
+[The project's check](onboarding.md#doc-32f2b0c0) runs that test.
+`gradle assembleDebug` alone does not: it builds a package from an invalid file without a warning, and the app in that package does not start (ADR-0005).
+It ends as it is opened with an `InvalidConfigException`, whose message names the key and the rule broken as the test does.
