@@ -14,12 +14,14 @@ A requirement or a decision named in an entry is what the entry rests on, and co
 | Term | Meaning |
 |---|---|
 | acceptance test | a test under `acceptance/` that meets the app by its screen alone and runs apart from the project's check (ADR-0015): [Acceptance tests](onboarding.md#doc-cd249376) |
+| accessibility state | the words by which a part of the screen tells an accessibility service, such as a screen reader, the state it is in, as `Occupied` for a cell of the board: [Acceptance tests](onboarding.md#doc-cd249376) |
 | AF Puzzle | the app this project makes, a block puzzle (ADR-0003); af-puzzle is the project and its repository |
 | agent | an AI model that autofac runs to work on the project |
 | autofac | the software that runs the agents which work on this project, while a person decides |
 | backlog | the milestone of the requirements that no release is planned for yet |
 | block puzzle | a game in which the player places pieces on a board to fill lines, which are then cleared; here always the game REQ-0001 to REQ-0025 describe, in which no piece falls and no time runs |
 | board | the square grid of cells on which the player places the pieces (REQ-0001) |
+| card | the panel with a text and one button that lies over the screen at the end of a game and for a saved game that cannot be read: [The game screen](screen.md#doc-5559c320) |
 | catalogue | the set of all pieces that a draw can give, each with its weight (REQ-0005); [the configuration file](configuration.md#doc-c31525cf) sets it |
 | cell | one square place of the board, empty or occupied (REQ-0002), or one of the equal squares a piece consists of (REQ-0004); where the text does not say of which, it is a cell of the board |
 | clear | to empty every cell of a full line (REQ-0016) |
@@ -46,5 +48,6 @@ A requirement or a decision named in an entry is what the entry rests on, and co
 | saved game | the game in progress as the app has stored it on the device (REQ-0026, ADR-0006) |
 | score | the points a game has given so far, for placed cells and for cleared lines (REQ-0018, REQ-0019) |
 | target | the cells on which a dragged piece would lie if it were released at that moment (REQ-0015); it can lie partly or wholly outside the board |
+| test tag | a name the code gives a part of the screen, by which a test finds it and which the player does not see (ADR-0015): [Acceptance tests](onboarding.md#doc-cd249376) |
 | toolchain | the tools that build and check the app: [The toolchain](onboarding.md#doc-ca8e9117) |
 | weight | the number that sets how often a piece is drawn in proportion to the others (REQ-0008) |
