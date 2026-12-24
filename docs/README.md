@@ -12,4 +12,4 @@ The directory `docs/` holds the documents about af-puzzle that stand beside its 
 - [The glossary](glossary.md#doc-c2980fa2): the terms of the game and of the work on the app, each with its meaning.
 - [Joining af-puzzle](onboarding.md#doc-97a53e3f): what a person or an agent needs to work on af-puzzle.
 - [Releasing a milestone](releasing.md#doc-5bb89bee): the steps that release a version of the app.
-- [What the app stores](storage.md#doc-733f9613): the files of the game in progress and of the high score, and when they are written.
+- [What the app stores](storage.md#doc-733f9613): the files of the game in progress and of the high score, their format, and when they are written.
